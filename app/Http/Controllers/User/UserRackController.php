@@ -129,6 +129,8 @@ class UserRackController extends Controller
 
         $inserted = 0;
         $updated = 0;
+        $labelSynced = 0;
+        $syncService = new \App\Services\RackLabelSyncService();
 
         foreach (array_slice($rows, 1) as $row) {
             if (count($row) >= 3) {
@@ -157,13 +159,18 @@ class UserRackController extends Controller
                         DB::table('racks')->insert($data);
                         $inserted++;
                     }
+
+                    $syncResult = $syncService->syncRack($codeRack, $codeItem, $nameItem);
+                    if (in_array($syncResult, ['inserted', 'updated'], true)) {
+                        $labelSynced++;
+                    }
                 }
             }
         }
 
         return redirect()->back()->with(
             'success',
-            "Import selesai: $inserted data baru ditambahkan, $updated data diperbarui."
+            "Import selesai: $inserted data baru ditambahkan, $updated data diperbarui ($labelSynced data disinkronkan ke iseki_label)."
         );
     }
 
