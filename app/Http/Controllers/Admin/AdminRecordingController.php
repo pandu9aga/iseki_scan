@@ -79,6 +79,41 @@ class AdminRecordingController extends Controller
                 'Is_User' => 1,          // Flag: ini dari admin
             ]);
 
+            if ($request->hasFile('photos')) {
+                $request->validate([
+                    'photos' => 'array',
+                    'photos.*' => 'image|mimes:jpeg,png,jpg,webp|max:10240',
+                ]);
+                $now = Carbon::now();
+                $relativeDir = 'uploads/' . $now->format('Y') . '/' . $now->format('m') . '/' . $now->format('d');
+                $targetDir = public_path($relativeDir);
+                if (! \Illuminate\Support\Facades\File::exists($targetDir)) {
+                    \Illuminate\Support\Facades\File::makeDirectory($targetDir, 0755, true, true);
+                }
+                foreach ($request->file('photos') as $index => $file) {
+                    $filename = 'rec_' . $record->Id_Record . '_' . time() . '_' . $index . '_' . uniqid() . '.webp';
+                    $fullPath = $targetDir . DIRECTORY_SEPARATOR . $filename;
+                    $relativePath = $relativeDir . '/' . $filename;
+                    $gdImage = @imagecreatefromstring(file_get_contents($file->getPathname()));
+                    if ($gdImage !== false) {
+                        if (function_exists('imagepalettetotruecolor')) {
+                            imagepalettetotruecolor($gdImage);
+                        }
+                        imagealphablending($gdImage, true);
+                        imagesavealpha($gdImage, true);
+                        imagewebp($gdImage, $fullPath, 80);
+                        imagedestroy($gdImage);
+                    } else {
+                        $file->move($targetDir, $filename);
+                    }
+                    \App\Models\RecordPhoto::create([
+                        'Id_Record' => $record->Id_Record,
+                        'Photo_Path' => $relativePath,
+                        'Created_At' => $now->format('Y-m-d H:i:s'),
+                    ]);
+                }
+            }
+
             // Auto-deteksi Part Sum Not Match: Sum_Request - Sum_Record >= 5
             $mismatchCreated = false;
             if ($Id_Request && $matchingRequest

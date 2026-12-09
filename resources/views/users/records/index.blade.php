@@ -88,7 +88,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-12 text-center" id="record_photos_wrapper" style="display: none;">
+                                <div class="col-12 text-center">
                                     <div class="form-group mb-2">
                                         <label for="Sum_Record" style="font-size: small;" class="mb-1">Sum Record</label>
                                         <input type="number" name="Sum_Record" id="Sum_Record"
@@ -102,13 +102,16 @@
 
                                 <div class="col-12 text-center" id="record_photos_wrapper" style="display: none;">
                                     <div class="form-group mb-2">
-                                        <label for="record_photos" style="font-size: small;" class="mb-1">Foto (Opsional, bisa pilih banyak)</label>
+                                        <label style="font-size: small;" class="mb-1 d-block">Foto <span class="text-danger">*</span> (Wajib untuk GR)</label>
+                                        <label for="record_photos" class="btn btn-outline-info btn-sm btn-block mb-0" style="border-style: dashed; border-width: 1.5px; cursor: pointer;">
+                                            <i class="fas fa-camera mr-1"></i> Pilih / Tambah Foto
+                                        </label>
                                         <input type="file" name="photos[]" id="record_photos"
-                                            class="form-control form-control-sm @error('photos.*') is-invalid @enderror"
+                                            class="d-none @error('photos.*') is-invalid @enderror"
                                             multiple accept="image/*">
                                         <div id="record_photos_preview" class="d-flex flex-wrap justify-content-center mt-2" style="gap: 8px;"></div>
                                         @error('photos.*')
-                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
                                         @enderror
                                     </div>
                                 </div>
@@ -516,11 +519,13 @@
     }
 
     function toggleRecordPhotosByRakCell(rc) {
+        var wrapper = document.getElementById('record_photos_wrapper');
+        if (!wrapper) return;
         var val = (rc || '').toString().trim().toUpperCase();
         if (val.startsWith('GR')) {
-            $('#record_photos_wrapper').show();
+            wrapper.style.display = 'block';
         } else {
-            $('#record_photos_wrapper').hide();
+            wrapper.style.display = 'none';
         }
     }
 
@@ -700,6 +705,12 @@
     }
 
     $("#saveBtn").on("click", function() {
+        var photoWrapper = document.getElementById('record_photos_wrapper');
+        var photoInput = document.getElementById('record_photos');
+        if (photoWrapper && photoWrapper.style.display !== 'none' && photoInput && photoInput.files.length === 0) {
+            alert('Foto wajib diupload minimal 1 foto untuk rak berawalan GR!');
+            return;
+        }
         resolveRequest();
     });
 

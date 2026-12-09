@@ -35,52 +35,68 @@
                             @csrf
                             <div class="row">
                                 <div class="col-lg-6 col-md-6 text-center">
-                                    <div class="form-group mb-3">
-                                        <div>
-                                            <a href="#top">
-                                                <button type="button" id="scanItem" class="btn btn-warning btn-sm">
-                                                    Scan
-                                                </button>
-                                            </a>
-                                        </div>
+                                    <div class="form-group mb-2">
                                         <span style="font-size: small;">Item Code</span>
-                                        <input type="text" name="Code_Item"
-                                            onkeyup="this.value = this.value.toUpperCase();" id="Code_Item"
-                                            class="form-control form-control-user @error('Code_Item') is-invalid @enderror"
-                                            value="{{ old('Code_Item') }}" required readonly>
+                                        <div class="input-group input-group-sm">
+                                            <input type="text" name="Code_Item"
+                                                onkeyup="this.value = this.value.toUpperCase();" id="Code_Item"
+                                                class="form-control form-control-sm @error('Code_Item') is-invalid @enderror"
+                                                value="{{ old('Code_Item') }}" required readonly>
+                                            <div class="input-group-append">
+                                                <a href="#top" class="btn btn-warning btn-sm" id="scanItem">
+                                                    Scan
+                                                </a>
+                                            </div>
+                                        </div>
                                         @error('Code_Item')
-                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
                                         @enderror
                                     </div>
                                 </div>
                                 <div class="col-lg-6 col-md-6 text-center">
-                                    <div class="form-group mb-3">
-                                        <div>
-                                            <a href="#top">
-                                                <button type="button" id="scanRack" class="btn btn-warning btn-sm">
-                                                    Scan
-                                                </button>
-                                            </a>
-                                        </div>
+                                    <div class="form-group mb-2">
                                         <span style="font-size: small;">Rack Code</span>
-                                        <input type="text" name="Code_Rack"
-                                            onkeyup="this.value = this.value.toUpperCase();" id="Code_Rack"
-                                            class="form-control form-control-user @error('Code_Rack') is-invalid @enderror"
-                                            value="{{ old('Code_Rack') }}" required readonly>
+                                        <div class="input-group input-group-sm">
+                                            <input type="text" name="Code_Rack"
+                                                onkeyup="this.value = this.value.toUpperCase();" id="Code_Rack"
+                                                class="form-control form-control-sm @error('Code_Rack') is-invalid @enderror"
+                                                value="{{ old('Code_Rack') }}" required readonly>
+                                            <div class="input-group-append">
+                                                <a href="#top" class="btn btn-warning btn-sm" id="scanRack">
+                                                    Scan
+                                                </a>
+                                            </div>
+                                        </div>
                                         @error('Code_Rack')
-                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
                                         @enderror
                                     </div>
                                 </div>
 
                                 <div class="col-12 text-center">
-                                    <div class="form-group mb-3">
-                                        <label for="Sum_Record" style="font-size: small;">Sum Record</label>
+                                    <div class="form-group mb-2">
+                                        <label for="Sum_Record" style="font-size: small;" class="mb-1">Sum Record</label>
                                         <input type="number" name="Sum_Record" id="Sum_Record"
-                                            class="form-control form-control-user @error('Sum_Record') is-invalid @enderror"
+                                            class="form-control form-control-sm @error('Sum_Record') is-invalid @enderror"
                                             value="{{ old('Sum_Record', 1) }}" min="1" step="1" required>
                                         @error('Sum_Record')
                                         <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-12 text-center" id="record_photos_wrapper" style="display: none;">
+                                    <div class="form-group mb-2">
+                                        <label style="font-size: small;" class="mb-1 d-block">Foto <span class="text-danger">*</span> (Wajib untuk GR)</label>
+                                        <label for="record_photos" class="btn btn-outline-info btn-sm btn-block mb-0" style="border-style: dashed; border-width: 1.5px; cursor: pointer;">
+                                            <i class="fas fa-camera mr-1"></i> Pilih / Tambah Foto
+                                        </label>
+                                        <input type="file" name="photos[]" id="record_photos"
+                                            class="d-none @error('photos.*') is-invalid @enderror"
+                                            multiple accept="image/*">
+                                        <div id="record_photos_preview" class="d-flex flex-wrap justify-content-center mt-2" style="gap: 8px;"></div>
+                                        @error('photos.*')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
                                         @enderror
                                     </div>
                                 </div>
@@ -477,6 +493,81 @@ function setTodayRec() {
     loadRecordData();
 }
 document.addEventListener('DOMContentLoaded', function() { setTodayRec(); });
+
+function toggleRecordPhotosByRakCell(rc) {
+    var val = (rc || '').toString().trim().toUpperCase();
+    if (val.startsWith('GR')) {
+        $('#record_photos_wrapper').show();
+    } else {
+        $('#record_photos_wrapper').hide();
+    }
+}
+
+(function() {
+    var photoInput = document.getElementById('record_photos');
+    var previewContainer = document.getElementById('record_photos_preview');
+    if (!photoInput || !previewContainer) return;
+
+    var selectedFiles = new DataTransfer();
+
+    photoInput.addEventListener('change', function() {
+        for (var i = 0; i < photoInput.files.length; i++) {
+            selectedFiles.items.add(photoInput.files[i]);
+        }
+        photoInput.files = selectedFiles.files;
+        renderPhotoPreviews();
+    });
+
+    function renderPhotoPreviews() {
+        previewContainer.innerHTML = '';
+        Array.from(selectedFiles.files).forEach(function(file, idx) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var wrapper = document.createElement('div');
+                wrapper.style.position = 'relative';
+                wrapper.style.width = '72px';
+                wrapper.style.height = '72px';
+
+                var img = document.createElement('img');
+                img.src = e.target.result;
+                img.style.width = '100%';
+                img.style.height = '100%';
+                img.style.objectFit = 'cover';
+                img.className = 'rounded border shadow-sm';
+
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.innerHTML = '&times;';
+                btn.title = 'Hapus foto';
+                btn.className = 'btn btn-danger btn-xs';
+                btn.style.position = 'absolute';
+                btn.style.top = '-6px';
+                btn.style.right = '-6px';
+                btn.style.borderRadius = '50%';
+                btn.style.width = '20px';
+                btn.style.height = '20px';
+                btn.style.padding = '0';
+                btn.style.lineHeight = '18px';
+                btn.style.fontSize = '12px';
+
+                btn.addEventListener('click', function() {
+                    var newDt = new DataTransfer();
+                    Array.from(selectedFiles.files).forEach(function(f, i) {
+                        if (i !== idx) newDt.items.add(f);
+                    });
+                    selectedFiles = newDt;
+                    photoInput.files = selectedFiles.files;
+                    renderPhotoPreviews();
+                });
+
+                wrapper.appendChild(img);
+                wrapper.appendChild(btn);
+                previewContainer.appendChild(wrapper);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+})();
 </script>
 @include('partials.record_photos_modal')
 @endsection
