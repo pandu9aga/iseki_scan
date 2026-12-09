@@ -356,7 +356,18 @@ class TransitRequestController extends Controller
                 ->orderColumn('ready_status_display', function ($query, $order) {
                     $query->orderByRaw('GREATEST(COALESCE(Ready_Request, "1000-01-01"), COALESCE(Shipping_Request, "1000-01-01"), COALESCE(Production_Area_Request, "1000-01-01"), COALESCE(Design_Changes_Request, "1000-01-01"), COALESCE(Qc_Request, "1000-01-01")) ' . $order);
                 })
-                ->rawColumns(['Urgent_Request', 'ready_status_display', 'Status_Request_Display'])
+                ->addColumn('Foto', function ($r) {
+                    $rec = $r->record;
+                    if (! $rec) {
+                        return '<span class="text-muted">-</span>';
+                    }
+                    $count = $rec->photos ? $rec->photos->count() : 0;
+                    if ($count > 0) {
+                        return '<button type="button" class="btn btn-primary btn-xs" onclick="openRecordPhotosModal(' . $rec->Id_Record . ', false)"><i class="fas fa-images"></i> ' . $count . '</button>';
+                    }
+                    return '<span class="text-muted">-</span>';
+                })
+                ->rawColumns(['Urgent_Request', 'ready_status_display', 'Status_Request_Display', 'Foto'])
                 ->make(true);
         }
 

@@ -94,6 +94,7 @@
                                 <th>Member Request</th>
                                 <th>Member Record</th>
                                 <th>Updated</th>
+                                <th class="text-center">Foto</th>
                                 {{-- <th>Action</th> --}}
                             </tr>
                         </thead>
@@ -115,6 +116,7 @@
                                 <th>Member Request</th>
                                 <th>Member Record</th>
                                 <th>Updated</th>
+                                <th class="text-center">Foto</th>
                                 {{-- <th>Action</th> --}}
                             </tr>
                         </tfoot>
@@ -171,6 +173,16 @@
                                     <td>{{ optional($r->request)->display_name ?? '' }}</td>
                                     <td>{{ $r->display_name ?? '' }}</td>
                                     <td>{{ $r->Updated_At_Record ?? '' }}</td>
+                                    <td class="text-center">
+                                        @php $photoCount = $r->photos ? $r->photos->count() : 0; @endphp
+                                        @if($photoCount > 0)
+                                            <button type="button" class="btn btn-primary btn-xs" onclick="openRecordPhotosModal({{ $r->Id_Record }}, false)">
+                                                <i class="fas fa-images"></i> {{ $photoCount }}
+                                            </button>
+                                        @else
+                                            <span class="text-muted">-</span>
+                                        @endif
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -180,6 +192,7 @@
         </div>
     </div>
     <!-- /.container-fluid -->
+@include('partials.record_photos_modal')
 @endsection
 
 @section('style')

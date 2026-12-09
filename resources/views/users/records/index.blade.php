@@ -42,74 +42,72 @@
                             @csrf
                             <div class="row">
                                 <div class="col-lg-6 col-md-6 text-center">
-                                    <div class="form-group mb-3">
-                                        <div>
-                                            {{-- <span style="font-size: small;">QR Code Item</span>
-                                                <div id="parent_qrcode"
-                                                    class="container-fluid d-flex justify-content-start p-0"
-                                                    style="max-width: 150px;">
-                                                    <div id="qrcode_item"></div>
-                                                </div>
-                                                <br> --}}
-                                            <a href="#top">
-                                                <button type="button" id="scanItem" class="btn btn-warning btn-sm">
-                                                    Scan
-                                                </button>
-                                            </a>
-                                        </div>
+                                    <div class="form-group mb-2">
                                         <span style="font-size: small;">Item Code</span>
-                                        <input type="text" name="Code_Item"
-                                            onkeyup="this.value = this.value.toUpperCase();" id="Code_Item"
-                                            class="form-control form-control-user @error('Code_Item') is-invalid @enderror"
-                                            value="{{ old('Code_Item') }}" required readonly>
+                                        <div class="input-group input-group-sm">
+                                            <input type="text" name="Code_Item"
+                                                onkeyup="this.value = this.value.toUpperCase();" id="Code_Item"
+                                                class="form-control form-control-sm @error('Code_Item') is-invalid @enderror"
+                                                value="{{ old('Code_Item') }}" required readonly>
+                                            <div class="input-group-append">
+                                                <a href="#top" class="btn btn-warning btn-sm" id="scanItem">
+                                                    Scan
+                                                </a>
+                                            </div>
+                                        </div>
                                         @error('Code_Item')
-                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
                                         @enderror
                                     </div>
                                 </div>
                                 <div class="col-lg-6 col-md-6 text-center">
-                                    <div class="form-group mb-3">
-                                        <div>
-                                            {{-- <span style="font-size: small;">QR Code Rack</span>
-                                                <div id="parent_qrcode"
-                                                    class="container-fluid d-flex justify-content-start p-0"
-                                                    style="max-width: 150px;">
-
-                                                    <div id="qrcode_rack"></div>
-                                                </div>
-                                                <br> --}}
-                                            <a href="#top">
-                                                <button type="button" id="scanRack" class="btn btn-warning btn-sm">
-                                                    Scan
-                                                </button>
-                                            </a>
-                                        </div>
+                                    <div class="form-group mb-2">
                                         <span style="font-size: small;">Rack Code</span>
-                                        <input type="text" name="Code_Rack"
-                                            onkeyup="this.value = this.value.toUpperCase();" id="Code_Rack"
-                                            class="form-control form-control-user @error('Code_Rack') is-invalid @enderror"
-                                            value="{{ old('Code_Rack') }}" required readonly>
+                                        <div class="input-group input-group-sm">
+                                            <input type="text" name="Code_Rack"
+                                                onkeyup="this.value = this.value.toUpperCase();" id="Code_Rack"
+                                                class="form-control form-control-sm @error('Code_Rack') is-invalid @enderror"
+                                                value="{{ old('Code_Rack') }}" required readonly>
+                                            <div class="input-group-append">
+                                                <a href="#top" class="btn btn-warning btn-sm" id="scanRack">
+                                                    Scan
+                                                </a>
+                                            </div>
+                                        </div>
                                         @error('Code_Rack')
-                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
                                         @enderror
                                     </div>
                                 </div>
 
                                 <div class="col-12 text-center" id="cell_info_box" style="display: none;">
-                                    <div class="alert alert-info py-2 px-4 mb-3 shadow-sm d-inline-block text-center" style="border-left: 4px solid #17a2b8; border-radius: 8px;">
-                                        <span class="font-weight-bold" style="font-size: 1.15rem; color: #0c5460;">
-                                            rak/cell : <span id="label_rak_cell_val" class="badge badge-primary px-3 py-1 font-weight-bold" style="font-size: 1.3rem; letter-spacing: 1px;">-</span>
+                                    <div class="alert alert-info py-1 px-3 mb-2 shadow-sm d-inline-block text-center" style="border-left: 4px solid #17a2b8; border-radius: 8px;">
+                                        <span class="font-weight-bold" style="font-size: 1.05rem; color: #0c5460;">
+                                            rak/cell : <span id="label_rak_cell_val" class="badge badge-primary px-3 py-1 font-weight-bold" style="font-size: 1.15rem; letter-spacing: 1px;">-</span>
                                         </span>
                                     </div>
                                 </div>
 
                                 <div class="col-12 text-center">
-                                    <div class="form-group mb-3">
-                                        <label for="Sum_Record" style="font-size: small;">Sum Record</label>
+                                    <div class="form-group mb-2">
+                                        <label for="Sum_Record" style="font-size: small;" class="mb-1">Sum Record</label>
                                         <input type="number" name="Sum_Record" id="Sum_Record"
-                                            class="form-control form-control-user @error('Sum_Record') is-invalid @enderror"
+                                            class="form-control form-control-sm @error('Sum_Record') is-invalid @enderror"
                                             value="{{ old('Sum_Record') }}" min="1" step="1" required>
                                         @error('Sum_Record')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-12 text-center">
+                                    <div class="form-group mb-2">
+                                        <label for="record_photos" style="font-size: small;" class="mb-1">Foto (Opsional, bisa pilih banyak)</label>
+                                        <input type="file" name="photos[]" id="record_photos"
+                                            class="form-control form-control-sm @error('photos.*') is-invalid @enderror"
+                                            multiple accept="image/*">
+                                        <div id="record_photos_preview" class="d-flex flex-wrap justify-content-center mt-2" style="gap: 8px;"></div>
+                                        @error('photos.*')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
@@ -136,14 +134,15 @@
                             </div>
                         </form>
 
+                        <br>
                         {{-- Request Label WMS — buka modal input manual / konfirmasi --}}
                         <div class="row mt-2">
                             <div class="col-lg-3 col-md-3 text-center"></div>
                             <div class="col-lg-6 col-md-6 text-center">
                                 <button type="button" id="requestLabelBtn" class="btn btn-success btn-user"
                                     data-toggle="modal" data-target="#modalRequestLabelWms"
-                                    style="padding-left: 30px; padding-right: 30px;">
-                                    <i class="fas fa-tag mr-1"></i> Request Label WMS
+                                    style="padding-left: 10px; padding-right: 10px;">
+                                    <i class="fas fa-tag mr-1"></i> Req Label WMS
                                 </button>
                             </div>
                             <div class="col-lg-3 col-md-3 text-center"></div>
@@ -378,11 +377,12 @@
                             <th class="text-center">Correctness</th>
                             <th>Time</th>
                             <th>User</th>
+                            <th class="text-center">Foto</th>
                         </tr>
                     </thead>
                     <tbody id="recordDataBody">
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-4">Memuat data...</td>
+                            <td colspan="8" class="text-center text-muted py-4">Memuat data...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -393,6 +393,8 @@
 
 </div>
 <!-- /.container-fluid -->
+
+@include('partials.record_photos_modal')
 
 <!-- QR Code Library -->
 <script src="{{ asset('js/html5-qrcode.min.js') }}"></script>
@@ -720,7 +722,7 @@
             var info = document.getElementById('recordDataInfo');
             tbody.innerHTML = '';
             if (res.records.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">Tidak ada record pada tanggal ini</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Tidak ada record pada tanggal ini</td></tr>';
                 info.textContent = 'Total: 0 record';
                 return;
             }
@@ -744,12 +746,16 @@
                     '<td class="text-center font-weight-bold"><div class="d-flex justify-content-center align-items-center"><span>' + (r.sum_record || 0) + '</span>' + editBtn + '</div></td>' +
                     '<td class="text-center">' + c + '</td>' +
                     '<td class="text-center">' + (r.time ? r.time.substr(0, 5) : '-') + '</td>' +
-                    '<td>' + (r.user || '-') + '</td></tr>';
+                    '<td>' + (r.user || '-') + '</td>' +
+                    '<td class="text-center text-nowrap">' +
+                        '<button type="button" class="btn btn-info btn-xs mr-1" onclick="openUploadRecordPhotosModal(' + r.id + ')" title="Upload Foto"><i class="fas fa-camera"></i></button>' +
+                        '<button type="button" class="btn btn-primary btn-xs" onclick="openRecordPhotosModal(' + r.id + ', true)" title="Lihat Foto"><i class="fas fa-images"></i> ' + (r.photos_count || 0) + '</button>' +
+                    '</td></tr>';
             });
             info.textContent = 'Total: ' + res.count + ' record(s)';
         }).fail(function() {
             document.getElementById('recordDataBody').innerHTML =
-                '<tr><td colspan="7" class="text-center text-danger py-3">Gagal memuat data</td></tr>';
+                '<tr><td colspan="8" class="text-center text-danger py-3">Gagal memuat data</td></tr>';
         });
     }
 
@@ -768,6 +774,73 @@
     document.addEventListener('DOMContentLoaded', function() {
         setTodayRec();
     });
+
+    // Preview & hapus foto sebelum save
+    (function() {
+        var photoInput = document.getElementById('record_photos');
+        var previewContainer = document.getElementById('record_photos_preview');
+        if (!photoInput || !previewContainer) return;
+
+        var selectedFiles = new DataTransfer();
+
+        photoInput.addEventListener('change', function() {
+            for (var i = 0; i < photoInput.files.length; i++) {
+                selectedFiles.items.add(photoInput.files[i]);
+            }
+            photoInput.files = selectedFiles.files;
+            renderPhotoPreviews();
+        });
+
+        function renderPhotoPreviews() {
+            previewContainer.innerHTML = '';
+            Array.from(selectedFiles.files).forEach(function(file, idx) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var wrapper = document.createElement('div');
+                    wrapper.style.position = 'relative';
+                    wrapper.style.width = '72px';
+                    wrapper.style.height = '72px';
+
+                    var img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.style.width = '100%';
+                    img.style.height = '100%';
+                    img.style.objectFit = 'cover';
+                    img.className = 'rounded border shadow-sm';
+
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.innerHTML = '&times;';
+                    btn.title = 'Hapus foto';
+                    btn.className = 'btn btn-danger btn-xs';
+                    btn.style.position = 'absolute';
+                    btn.style.top = '-6px';
+                    btn.style.right = '-6px';
+                    btn.style.borderRadius = '50%';
+                    btn.style.width = '20px';
+                    btn.style.height = '20px';
+                    btn.style.padding = '0';
+                    btn.style.lineHeight = '18px';
+                    btn.style.fontSize = '12px';
+
+                    btn.addEventListener('click', function() {
+                        var newDt = new DataTransfer();
+                        Array.from(selectedFiles.files).forEach(function(f, i) {
+                            if (i !== idx) newDt.items.add(f);
+                        });
+                        selectedFiles = newDt;
+                        photoInput.files = selectedFiles.files;
+                        renderPhotoPreviews();
+                    });
+
+                    wrapper.appendChild(img);
+                    wrapper.appendChild(btn);
+                    previewContainer.appendChild(wrapper);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+    })();
 </script>
 
 {{-- Modal Edit Sum Record --}}

@@ -231,7 +231,8 @@ class AdminRecordingController extends Controller
     {
         $date = $request->input('date', Carbon::today()->format('Y-m-d'));
 
-        $records = Record::whereDate('Day_Record', $date)
+        $records = Record::withCount('photos')
+            ->whereDate('Day_Record', $date)
             ->orderBy('Time_Record', 'desc')
             ->get()
             ->map(function ($r) {
@@ -243,6 +244,7 @@ class AdminRecordingController extends Controller
                     'time' => $r->Time_Record,
                     'user' => $r->display_name,
                     'correctness' => $r->Correctness_Record,
+                    'photos_count' => $r->photos_count ?? 0,
                 ];
             });
 

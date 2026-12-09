@@ -260,6 +260,9 @@ Route::middleware(AuthMiddleware::class)->group(function () {
     Route::get('/record/data', [RecordController::class, 'getData'])->name('record.data');
     Route::post('/record/{id}/update-sum', [RecordController::class, 'updateSum'])->name('record.updateSum');
     Route::post('/record/request-label', [RecordController::class, 'requestLabel'])->name('record.requestLabel');
+    Route::post('/record/{id}/photos', [RecordController::class, 'uploadPhotos'])->name('record.photos.upload');
+    Route::get('/record/{id}/photos', [RecordController::class, 'getPhotos'])->name('record.photos.index');
+    Route::delete('/record/photos/{idPhoto}', [RecordController::class, 'deletePhoto'])->name('record.photos.delete');
 
     Route::get('/request', [RequestController::class, 'index'])->name('request');
     Route::post('/request/create', [RequestController::class, 'create'])->name('request.create');

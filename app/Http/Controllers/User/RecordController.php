@@ -183,6 +183,14 @@ class RecordController extends Controller
                 'Id_Request' => $Id_Request, // bisa null kalau tidak ada
             ]);
 
+            if ($request->hasFile('photos')) {
+                $request->validate([
+                    'photos' => 'array',
+                    'photos.*' => 'image|mimes:jpeg,png,jpg,webp|max:10240',
+                ]);
+                $this->saveRecordPhotos($record, $request->file('photos'));
+            }
+
             // Auto-deteksi Part Sum Not Match: Sum_Request - Sum_Record >= 5
             $mismatchCreated = false;
             if (
@@ -433,7 +441,8 @@ class RecordController extends Controller
         $date = $request->input('date', Carbon::today()->format('Y-m-d'));
         $myId = session('Id_Member');
 
-        $records = Record::whereDate('Day_Record', $date)
+        $records = Record::withCount('photos')
+            ->whereDate('Day_Record', $date)
             ->orderBy('Time_Record', 'desc')
             ->get()
             ->map(function ($r) use ($myId) {
@@ -447,6 +456,7 @@ class RecordController extends Controller
                     'correctness'=> $r->Correctness_Record,
                     'id_request' => $r->Id_Request,
                     'is_mine'    => ($r->Id_User == $myId && !$r->Is_User),
+                    'photos_count' => $r->photos_count ?? 0,
                 ];
             });
 
@@ -768,5 +778,112 @@ class RecordController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Permintaan label WMS untuk rak ' . $codeRack . ' sudah masuk antrian WhatsApp.');
+    }
+
+    /**
+     * Upload multiple photos for a record and convert to .webp
+     */
+    public function uploadPhotos(Request $request, $idRecord)
+    {
+        $request->validate([
+            'photos' => 'required|array',
+            'photos.*' => 'required|image|mimes:jpeg,png,jpg,webp|max:10240',
+        ]);
+
+        $record = Record::findOrFail($idRecord);
+        $uploadedCount = $this->saveRecordPhotos($record, $request->file('photos'));
+
+        return response()->json([
+            'success' => true,
+            'message' => "$uploadedCount foto berhasil diupload.",
+            'count' => $record->photos()->count(),
+        ]);
+    }
+
+    /**
+     * Helper to convert and save multiple uploaded photos as .webp for a record
+     */
+    private function saveRecordPhotos(Record $record, array $files): int
+    {
+        $now = Carbon::now();
+        $relativeDir = 'uploads/' . $now->format('Y') . '/' . $now->format('m') . '/' . $now->format('d');
+        $targetDir = public_path($relativeDir);
+
+        if (! \Illuminate\Support\Facades\File::exists($targetDir)) {
+            \Illuminate\Support\Facades\File::makeDirectory($targetDir, 0755, true, true);
+        }
+
+        $uploadedCount = 0;
+
+        foreach ($files as $index => $file) {
+            $filename = 'rec_' . $record->Id_Record . '_' . time() . '_' . $index . '_' . uniqid() . '.webp';
+            $fullPath = $targetDir . DIRECTORY_SEPARATOR . $filename;
+            $relativePath = $relativeDir . '/' . $filename;
+
+            $imageContent = file_get_contents($file->getPathname());
+            $gdImage = @imagecreatefromstring($imageContent);
+
+            if ($gdImage !== false) {
+                if (function_exists('imagepalettetotruecolor')) {
+                    imagepalettetotruecolor($gdImage);
+                }
+                imagealphablending($gdImage, true);
+                imagesavealpha($gdImage, true);
+                imagewebp($gdImage, $fullPath, 80);
+                imagedestroy($gdImage);
+            } else {
+                $file->move($targetDir, $filename);
+            }
+
+            \App\Models\RecordPhoto::create([
+                'Id_Record' => $record->Id_Record,
+                'Photo_Path' => $relativePath,
+                'Created_At' => $now->format('Y-m-d H:i:s'),
+            ]);
+
+            $uploadedCount++;
+        }
+
+        return $uploadedCount;
+    }
+
+    /**
+     * Get all photos for a specific record (JSON for modal)
+     */
+    public function getPhotos($idRecord)
+    {
+        $photos = \App\Models\RecordPhoto::where('Id_Record', $idRecord)
+            ->orderBy('Id_Record_Photo', 'desc')
+            ->get()
+            ->map(function ($photo) {
+                return [
+                    'id' => $photo->Id_Record_Photo,
+                    'url' => asset($photo->Photo_Path),
+                    'created_at' => $photo->Created_At,
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'photos' => $photos,
+        ]);
+    }
+
+    /**
+     * Delete a specific record photo
+     */
+    public function deletePhoto($idPhoto)
+    {
+        $photo = \App\Models\RecordPhoto::findOrFail($idPhoto);
+        $fullPath = public_path($photo->Photo_Path);
+        if (\Illuminate\Support\Facades\File::exists($fullPath)) {
+            \Illuminate\Support\Facades\File::delete($fullPath);
+        }
+        $photo->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Foto berhasil dihapus.',
+        ]);
     }
 }

@@ -57,4 +57,9 @@ class Record extends Model
     {
         return $this->belongsTo(Rack::class, 'Code_Rack', 'Code_Rack');
     }
+
+    public function photos()
+    {
+        return $this->hasMany(RecordPhoto::class, 'Id_Record', 'Id_Record');
+    }
 }

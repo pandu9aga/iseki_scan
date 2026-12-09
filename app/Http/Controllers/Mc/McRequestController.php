@@ -1061,7 +1061,18 @@ class McRequestController extends Controller
                     }
                     return '';
                 })
-                ->rawColumns(['Urgent_Request', 'ready_status_display', 'Status_Request_Display', 'Type_Tractor_Rack', 'Ok_Stock', 'Stock_Shipping'])
+                ->addColumn('Foto', function ($r) {
+                    $rec = $r->record;
+                    if (! $rec) {
+                        return '<span class="text-muted">-</span>';
+                    }
+                    $count = $rec->photos ? $rec->photos->count() : 0;
+                    if ($count > 0) {
+                        return '<button type="button" class="btn btn-primary btn-xs" onclick="openRecordPhotosModal(' . $rec->Id_Record . ', false)"><i class="fas fa-images"></i> ' . $count . '</button>';
+                    }
+                    return '<span class="text-muted">-</span>';
+                })
+                ->rawColumns(['Urgent_Request', 'ready_status_display', 'Status_Request_Display', 'Type_Tractor_Rack', 'Ok_Stock', 'Stock_Shipping', 'Foto'])
                 ->make(true);
         }
 

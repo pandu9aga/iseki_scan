@@ -32,6 +32,7 @@
                                 <th>Sum Record</th>
                                 <th>Member Record</th>
                                 <th>Updated</th>
+                                <th class="text-center">Foto</th>
                             </tr>
                         </thead>
                     </table>
@@ -39,6 +40,7 @@
             </div>
         </div>
     </div>
+@include('partials.record_photos_modal')
 @endsection
 
 @section('style')
@@ -111,7 +113,8 @@
                     { data: 'Member_Request', name: 'Id_User', searchable: true },
                     { data: 'Sum_Record', name: 'Sum_Record', searchable: false },
                     { data: 'Member_Record', name: 'Member_Record', searchable: false },
-                    { data: 'Updated_At_Request', name: 'Updated_At_Request', searchable: false }
+                    { data: 'Updated_At_Request', name: 'Updated_At_Request', searchable: false },
+                    { data: 'Foto', name: 'Foto', orderable: false, searchable: false, className: 'text-center' }
                 ],
                 order: [[5, 'desc']], // urutkan berdasarkan Time Request
                 drawCallback: function () {

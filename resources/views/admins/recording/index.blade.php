@@ -227,10 +227,11 @@
                                 <th class="text-center">Correctness</th>
                                 <th>Time</th>
                                 <th>User</th>
+                                <th class="text-center">Foto</th>
                             </tr>
                         </thead>
                         <tbody id="recordDataBody">
-                            <tr><td colspan="7" class="text-center text-muted py-4">Memuat data...</td></tr>
+                            <tr><td colspan="8" class="text-center text-muted py-4">Memuat data...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -436,7 +437,7 @@ function loadRecordData() {
         var info = document.getElementById('recordDataInfo');
         tbody.innerHTML = '';
         if (res.records.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">Tidak ada record pada tanggal ini</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Tidak ada record pada tanggal ini</td></tr>';
             info.textContent = 'Total: 0 record'; return;
         }
         res.records.forEach(function(r, i) {
@@ -451,12 +452,17 @@ function loadRecordData() {
                 '<td class="text-center font-weight-bold">' + (r.sum_record || 0) + '</td>' +
                 '<td class="text-center">' + c + '</td>' +
                 '<td class="text-center">' + (r.time ? r.time.substr(0,5) : '-') + '</td>' +
-                '<td>' + (r.user || '-') + '</td></tr>';
+                '<td>' + (r.user || '-') + '</td>' +
+                '<td class="text-center">' +
+                    ((r.photos_count && r.photos_count > 0)
+                        ? '<button type="button" class="btn btn-primary btn-xs" onclick="openRecordPhotosModal(' + r.id + ', false)"><i class="fas fa-images"></i> ' + r.photos_count + '</button>'
+                        : '<span class="text-muted">-</span>') +
+                '</td></tr>';
         });
         info.textContent = 'Total: ' + res.count + ' record(s)';
     }).fail(function() {
         document.getElementById('recordDataBody').innerHTML =
-            '<tr><td colspan="7" class="text-center text-danger py-3">Gagal memuat data</td></tr>';
+            '<tr><td colspan="8" class="text-center text-danger py-3">Gagal memuat data</td></tr>';
     });
 }
 function changeDateRec(offset) {
@@ -472,6 +478,7 @@ function setTodayRec() {
 }
 document.addEventListener('DOMContentLoaded', function() { setTodayRec(); });
 </script>
+@include('partials.record_photos_modal')
 @endsection
 
 @section('style')
