@@ -858,7 +858,7 @@ class RecordController extends Controller
             ->map(function ($photo) {
                 return [
                     'id' => $photo->Id_Record_Photo,
-                    'url' => asset($photo->Photo_Path),
+                    'url' => asset('public/' . ltrim($photo->Photo_Path, '/')),
                     'created_at' => $photo->Created_At,
                 ];
             });

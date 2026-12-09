@@ -46,7 +46,7 @@
                     <input type="hidden" id="uploadPhotoRecordIdInput" value="">
                     <div class="form-group">
                         <label for="recordPhotosInput">Pilih Foto (bisa pilih banyak sekaligus, otomatis dikonversi ke .webp)</label>
-                        <input type="file" class="form-control-file" id="recordPhotosInput" name="photos[]" multiple accept="image/*" required>
+                        <input type="file" class="form-control-file" id="recordPhotosInput" name="photos[]" multiple accept="image/*" capture="environment" required>
                         <div id="modal_photos_preview" class="d-flex flex-wrap justify-content-center mt-2" style="gap: 8px;"></div>
                     </div>
                     <div id="uploadPhotosStatus" class="small mt-2"></div>

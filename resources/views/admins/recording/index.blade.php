@@ -93,7 +93,7 @@
                                         </label>
                                         <input type="file" name="photos[]" id="record_photos"
                                             class="d-none @error('photos.*') is-invalid @enderror"
-                                            multiple accept="image/*">
+                                            multiple accept="image/*" capture="environment">
                                         <div id="record_photos_preview" class="d-flex flex-wrap justify-content-center mt-2" style="gap: 8px;"></div>
                                         @error('photos.*')
                                         <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -329,6 +329,8 @@
             Code_Rack: rackValue,
             Code_Item: itemValue
         }, function(response) {
+            var rc = response.rack ? response.rack : (response.rack_no ? response.rack_no : (response.expected_rack ? response.expected_rack : rackValue));
+            toggleRecordPhotosByRakCell(rc);
             if (response.status === "correct") {
                 statusCode
                     .html(`

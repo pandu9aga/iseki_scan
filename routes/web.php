@@ -261,7 +261,6 @@ Route::middleware(AuthMiddleware::class)->group(function () {
     Route::post('/record/{id}/update-sum', [RecordController::class, 'updateSum'])->name('record.updateSum');
     Route::post('/record/request-label', [RecordController::class, 'requestLabel'])->name('record.requestLabel');
     Route::post('/record/{id}/photos', [RecordController::class, 'uploadPhotos'])->name('record.photos.upload');
-    Route::get('/record/{id}/photos', [RecordController::class, 'getPhotos'])->name('record.photos.index');
     Route::delete('/record/photos/{idPhoto}', [RecordController::class, 'deletePhoto'])->name('record.photos.delete');
 
     Route::get('/request', [RequestController::class, 'index'])->name('request');
@@ -420,6 +419,7 @@ Route::get('/admin', [MainController::class, 'admin'])->name('admin');
 Route::post('/admin/create', [MainController::class, 'create'])->name('admin.create');
 
 Route::post('/api/marshalling-empty', [AreaScanController::class, 'marshallingEmpty']);
+Route::get('/record/{id}/photos', [RecordController::class, 'getPhotos'])->name('record.photos.index');
 
 Route::middleware(AreaMiddleware::class)->group(function () {
     Route::get('/area/scan', [AreaScanController::class, 'index'])->name('area.scan');
