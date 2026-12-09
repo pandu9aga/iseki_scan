@@ -88,7 +88,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-12 text-center">
+                                <div class="col-12 text-center" id="record_photos_wrapper" style="display: none;">
                                     <div class="form-group mb-2">
                                         <label for="Sum_Record" style="font-size: small;" class="mb-1">Sum Record</label>
                                         <input type="number" name="Sum_Record" id="Sum_Record"
@@ -100,7 +100,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-12 text-center">
+                                <div class="col-12 text-center" id="record_photos_wrapper" style="display: none;">
                                     <div class="form-group mb-2">
                                         <label for="record_photos" style="font-size: small;" class="mb-1">Foto (Opsional, bisa pilih banyak)</label>
                                         <input type="file" name="photos[]" id="record_photos"
@@ -510,8 +510,18 @@
                 let rc = formatRakCell(res);
                 $("#label_rak_cell_val").text(rc);
                 $("#cell_info_box").show();
+                toggleRecordPhotosByRakCell(rc);
             }
         });
+    }
+
+    function toggleRecordPhotosByRakCell(rc) {
+        var val = (rc || '').toString().trim().toUpperCase();
+        if (val.startsWith('GR')) {
+            $('#record_photos_wrapper').show();
+        } else {
+            $('#record_photos_wrapper').hide();
+        }
     }
 
     function checkCorrectness() {
@@ -536,6 +546,7 @@
             let rc = formatRakCell(response);
             $("#label_rak_cell_val").text(rc);
             $("#cell_info_box").show();
+            toggleRecordPhotosByRakCell(rc);
 
             if (response.status === "correct") {
                 let cellHtml = `
