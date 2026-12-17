@@ -92,19 +92,6 @@ class AreaRackHelper
     }
 
     /**
-     * Cek apakah rack_no memiliki zona W (area BARAT).
-     */
-    public static function isWestRack(string $codeRack): bool
-    {
-        $rackPart = \App\Models\RackPartList::where('rack_no', $codeRack)->first();
-        if (! $rackPart) {
-            return false;
-        }
-
-        return in_array('BARAT', self::areasFromRack($rackPart->rack), true);
-    }
-
-    /**
      * Format nilai JSON array (rack / cell) menjadi teks yang rapi.
      */
     public static function formatField($raw): string
