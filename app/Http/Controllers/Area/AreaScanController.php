@@ -70,7 +70,6 @@ class AreaScanController extends Controller
 
         $qcOverride = false;
         $telatReturnRackOverride = false;
-        $stockOverride = false;
         $rackForOverride = Rack::where('Code_Rack', $codeRack)->first();
         if ($rackForOverride) {
             $activeWithdrawal = Withdrawal::where('Code_Item_Withdrawal', $rackForOverride->Code_Item_Rack)
@@ -153,13 +152,8 @@ class AreaScanController extends Controller
             return response()->json(['success' => true, 'message' => 'Scan Code Rack '.$codeRack.' berhasil diproses (Cek Kualitas).']);
         }
 
-        if (($stockOverride && $waitingRequest) || $qcOverride || $telatReturnRackOverride) {
-            if ($stockOverride) {
-                $category = 'stock';
-                [$idMemberTarget, $nameMemberTarget] = $this->getLastRecordPic($codeRack);
-                $displayCategory = 'STOCK';
-                $badgeClass = 'secondary';
-            } elseif ($qcOverride) {
+        if ($qcOverride || $telatReturnRackOverride) {
+            if ($qcOverride) {
                 $category = 'telat qc';
                 $systemMemberQc = Member::where('Name_Member', 'system')->first();
                 $idMemberTarget = $systemMemberQc ? $systemMemberQc->Id_Member : 35;
@@ -345,7 +339,7 @@ class AreaScanController extends Controller
 
                 $reporterLower = strtolower($reporterName);
 
-                $category = 'telat request';
+                $category = \App\Http\Controllers\Helper\AreaRackHelper::isWestRack($codeRack) ? 'telat assy' : 'telat request';
                 $manualDetail = null;
 
                 if (str_starts_with(strtoupper($codeRack), 'LO') && (
@@ -441,7 +435,7 @@ class AreaScanController extends Controller
             }
 
             $reporterLower = strtolower($reporterName);
-            $urgentCategory = 'telat request';
+            $urgentCategory = \App\Http\Controllers\Helper\AreaRackHelper::isWestRack($codeRack) ? 'telat assy' : 'telat request';
 
             if (str_starts_with(strtoupper($codeRack), 'LO') && (
                 str_contains($reporterLower, 'transmisi') ||
@@ -564,7 +558,6 @@ class AreaScanController extends Controller
         // Check for QC withdrawal and Stock item overrides
         $qcOverride = false;
         $telatReturnRackOverride = false;
-        $stockOverride = false;
         $rackForOverride = Rack::where('Code_Rack', $codeRack)->first();
         if ($rackForOverride) {
             // Check if item is in active QC withdrawal (not yet returned)
@@ -664,13 +657,8 @@ class AreaScanController extends Controller
         // PRIORITAS 2: Stock → PRIORITAS 3: QC/Return Rack
         // Jika terdeteksi, langsung proses & return (early return)
         // ============================================================
-        if (($stockOverride && $waitingRequest) || $qcOverride || $telatReturnRackOverride) {
-            if ($stockOverride) {
-                $category = 'stock';
-                [$idMemberTarget, $nameMemberTarget] = $this->getLastRecordPic($codeRack);
-                $displayCategory = 'STOCK';
-                $badgeClass = 'secondary';
-            } elseif ($qcOverride) {
+        if ($qcOverride || $telatReturnRackOverride) {
+            if ($qcOverride) {
                 $category = 'telat qc';
                 $systemMemberQc = Member::where('Name_Member', 'system')->first();
                 $idMemberTarget = $systemMemberQc ? $systemMemberQc->Id_Member : 35;
@@ -888,7 +876,7 @@ class AreaScanController extends Controller
                 $reporterName = $reporter ? $reporter->Name_User : 'Area User';
                 $reporterLower = strtolower($reporterName);
 
-                $category = 'telat request';
+                $category = \App\Http\Controllers\Helper\AreaRackHelper::isWestRack($codeRack) ? 'telat assy' : 'telat request';
                 $manualDetail = null;
 
                 if (str_starts_with(strtoupper($codeRack), 'LO') && (
@@ -993,7 +981,7 @@ class AreaScanController extends Controller
             $reporterName = $reporter ? $reporter->Name_User : 'Area User';
             $reporterLower = strtolower($reporterName);
 
-            $urgentCategory = 'telat request';
+            $urgentCategory = \App\Http\Controllers\Helper\AreaRackHelper::isWestRack($codeRack) ? 'telat assy' : 'telat request';
 
             if (str_starts_with(strtoupper($codeRack), 'LO') && (
                 str_contains($reporterLower, 'transmisi') ||
@@ -1098,6 +1086,8 @@ class AreaScanController extends Controller
             $category = 'TELAT RETURN RACK - DST';
         } elseif ($data['category'] == 'stock') {
             $category = 'STOCK - DST';
+        } elseif ($data['category'] == 'telat assy') {
+            $category = 'TELAT ASSY';
         } elseif ($data['category'] == 'lain-lain' || $data['category'] == 'production') {
             $category = 'PRODUCTION - MC';
         }

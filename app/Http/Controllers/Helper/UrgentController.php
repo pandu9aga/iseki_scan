@@ -380,7 +380,6 @@ $query = Urgent::with(['member', 'user', 'reporterMember', 'requestModel.rack', 
         // Check for QC withdrawal and Stock item overrides
         $qcOverride = false;
         $telatReturnRackOverride = false;
-        $stockOverride = false;
         $rackForOverride = Rack::where('Code_Rack', $codeRack)->first();
         if ($rackForOverride) {
             // Check if item is in active QC withdrawal (not yet returned)
@@ -555,13 +554,8 @@ $query = Urgent::with(['member', 'user', 'reporterMember', 'requestModel.rack', 
         // PRIORITAS 3: Stock → PRIORITAS 4: QC/Return Rack
         // Jika terdeteksi, langsung proses & return (early return)
         // ============================================================
-        if (($stockOverride && $waitingRequest) || $qcOverride || $telatReturnRackOverride) {
-            if ($stockOverride) {
-                $category = 'stock';
-                [$idMemberTarget, $nameMemberTarget] = $this->getLastRecordPic($codeRack);
-                $displayCategory = 'STOCK';
-                $badgeClass = 'secondary';
-            } elseif ($qcOverride) {
+        if ($qcOverride || $telatReturnRackOverride) {
+            if ($qcOverride) {
                 $category = 'telat qc';
                 $systemMemberQc = Member::where('Name_Member', 'system')->first();
                 $idMemberTarget = $systemMemberQc ? $systemMemberQc->Id_Member : 35;
@@ -773,7 +767,7 @@ $query = Urgent::with(['member', 'user', 'reporterMember', 'requestModel.rack', 
                 $reporterName = $reporter ? $reporter->Name_Member : 'Member';
                 $reporterLower = strtolower($reporterName);
 
-                $category = 'telat request';
+                $category = \App\Http\Controllers\Helper\AreaRackHelper::isWestRack($codeRack) ? 'telat assy' : 'telat request';
                 $manualDetail = null;
 
                 if (str_starts_with(strtoupper($codeRack), 'LO') && (
@@ -877,7 +871,7 @@ $query = Urgent::with(['member', 'user', 'reporterMember', 'requestModel.rack', 
             $reporterName = $reporter ? $reporter->Name_Member : 'Member';
             $reporterLower = strtolower($reporterName);
 
-            $urgentCategory = 'telat request';
+            $urgentCategory = \App\Http\Controllers\Helper\AreaRackHelper::isWestRack($codeRack) ? 'telat assy' : 'telat request';
 
             if (str_starts_with(strtoupper($codeRack), 'LO') && (
                 str_contains($reporterLower, 'transmisi') ||
@@ -999,6 +993,8 @@ $query = Urgent::with(['member', 'user', 'reporterMember', 'requestModel.rack', 
             $category = 'TELAT RETURN RACK - DST';
         } elseif ($data['category'] == 'stock') {
             $category = 'STOCK - DST';
+        } elseif ($data['category'] == 'telat assy') {
+            $category = 'TELAT ASSY';
         } elseif ($data['category'] == 'part sum not match') {
             $category = 'PART SUM NOT MATCH - MC';
         } elseif ($data['category'] == 'telat supply sum') {
