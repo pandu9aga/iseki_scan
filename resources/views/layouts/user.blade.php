@@ -155,6 +155,36 @@
             setDynamicFavicon("qr_code", "Part");
         });
     </script>
+    <style>
+        @media (min-width: 768px) {
+            .sidebar:not(.toggled) {
+                width: 11.5rem !important;
+            }
+            .sidebar:not(.toggled) .nav-item .nav-link {
+                width: 11.5rem !important;
+            }
+        }
+        @media (max-width: 767.98px) {
+            #accordionSidebar {
+                width: 11.5rem !important;
+            }
+            #accordionSidebar .nav-item .nav-link {
+                width: 11.5rem !important;
+                display: flex !important;
+                align-items: center !important;
+                text-align: left !important;
+                padding: 0.45rem 0.75rem !important;
+            }
+            #accordionSidebar .nav-item .nav-link i {
+                margin-right: 0.5rem !important;
+                font-size: 0.85rem !important;
+            }
+            #accordionSidebar .nav-item .nav-link span {
+                font-size: 0.8rem !important;
+                display: inline !important;
+            }
+        }
+    </style>
 </head>
 
 <body id="page-top" class="sidebar-toggled">
@@ -170,7 +200,7 @@
                 <div class="sidebar-brand-icon rotate-n-15">
                     <i class="fas fa-globe"></i>
                 </div>
-                <div class="sidebar-brand-text mx-3">Iseki Scan</div>
+                <div class="sidebar-brand-text mx-3">Part</div>
             </a>
 
             <!-- Mobile Close Button -->
@@ -314,7 +344,7 @@
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('user.oke.estimation') }}">
                     <i class="fas fa-fw fa-check-circle"></i>
-                    <span>10. Oke Estimation</span></a>
+                    <span>10. Ok Est</span></a>
             </li>
 
             <!-- Nav Item - Check -->
@@ -328,14 +358,14 @@
             <li class="nav-item {{ request()->routeIs('user.check.unchecked*') ? 'active' : '' }}">
                 <a class="nav-link" href="{{ route('user.check.unchecked') }}">
                     <i class="fas fa-fw fa-clipboard-list"></i>
-                    <span>11b. Data Belum Check</span></a>
+                    <span>12. Not Check</span></a>
             </li>
 
             <!-- Nav Item - Withdrawal -->
             <li class="nav-item {{ request()->routeIs('user.withdrawal') ? 'active' : '' }}">
                 <a class="nav-link" href="{{ route('user.withdrawal') }}">
                     <i class="fas fa-fw fa-exchange-alt"></i>
-                    <span>12. Withdrawal</span></a>
+                    <span>13. Withdrawal</span></a>
             </li>
 
             <!-- Divider -->
@@ -349,7 +379,7 @@
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('member.label.index') }}">
                     <i class="fas fa-solid fa-tags"></i>
-                    <span>13. Label</span></a>
+                    <span>14. Label</span></a>
             </li>
 
             <!-- Divider -->
@@ -363,32 +393,32 @@
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('user_achievement') }}">
                     <i class="fas fa-fw fa-trophy"></i>
-                    <span>14. Achievement</span></a>
+                    <span>15. Achievement</span></a>
             </li>
 
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('user_mistake') }}">
                     <i class="fas fa-fw fa-flag"></i>
-                    <span>15. Mistake</span></a>
+                    <span>16. Mistake</span></a>
             </li>
 
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('user_forgot') }}">
                     <i class="fas fa-fw fa-question-circle"></i>
-                    <span>16. Forgot</span></a>
+                    <span>17. Forgot</span></a>
             </li>
 
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('user.rack') }}">
                     <i class="fas fa-fw fa-table"></i>
-                    <span>17. Rack</span></a>
+                    <span>18. Rack</span></a>
             </li>
 
             <!-- Nav Item - Stock Item -->
             <li class="nav-item {{ request()->routeIs('user_stock_item') ? 'active' : '' }}">
                 <a class="nav-link" href="{{ route('user_stock_item') }}">
                     <i class="fas fa-fw fa-boxes"></i>
-                    <span>18. Stock Item</span></a>
+                    <span>19. Stock Item</span></a>
             </li>
 
 
@@ -520,7 +550,7 @@
         // MOBILE SIDEBAR: Custom robust toggle — independent of resize events
         // =====================================================================
         (function() {
-            var sidebarOpen = false;
+            var sidebarOpen = window.innerWidth >= 768;
 
             function openSidebar() {
                 sidebarOpen = true;
@@ -532,6 +562,10 @@
                 sidebarOpen = false;
                 $('body').addClass('sidebar-toggled');
                 $('.sidebar').addClass('toggled');
+            }
+
+            if (sidebarOpen) {
+                openSidebar();
             }
 
             // Override the SB Admin 2 toggle — intercept clicks on burger buttons

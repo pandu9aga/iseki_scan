@@ -29,6 +29,36 @@
     <link rel="stylesheet" href="/iseki_pro_app/css/icon.css">
     <script src="/iseki_pro_app/js/dynamic-favicon.js"></script>
     <script>document.addEventListener("DOMContentLoaded", function() { setDynamicFavicon("qr_code", "Part"); });</script>
+    <style>
+        @media (min-width: 768px) {
+            .sidebar:not(.toggled) {
+                width: 11.5rem !important;
+            }
+            .sidebar:not(.toggled) .nav-item .nav-link {
+                width: 11.5rem !important;
+            }
+        }
+        @media (max-width: 767.98px) {
+            #accordionSidebar {
+                width: 11.5rem !important;
+            }
+            #accordionSidebar .nav-item .nav-link {
+                width: 11.5rem !important;
+                display: flex !important;
+                align-items: center !important;
+                text-align: left !important;
+                padding: 0.45rem 0.75rem !important;
+            }
+            #accordionSidebar .nav-item .nav-link i {
+                margin-right: 0.5rem !important;
+                font-size: 0.85rem !important;
+            }
+            #accordionSidebar .nav-item .nav-link span {
+                font-size: 0.8rem !important;
+                display: inline !important;
+            }
+        }
+    </style>
 </head>
 
 <body id="page-top" class="sidebar-toggled">
@@ -187,7 +217,7 @@
     <script>
         // MOBILE SIDEBAR: Robust toggle — resize events won't close the sidebar
         (function() {
-            var sidebarOpen = false;
+            var sidebarOpen = window.innerWidth >= 768;
 
             function openSidebar() {
                 sidebarOpen = true;
@@ -199,6 +229,10 @@
                 sidebarOpen = false;
                 $('body').addClass('sidebar-toggled');
                 $('.sidebar').addClass('toggled');
+            }
+
+            if (sidebarOpen) {
+                openSidebar();
             }
 
             $(document).off('click', '#sidebarToggle, #sidebarToggleTop');

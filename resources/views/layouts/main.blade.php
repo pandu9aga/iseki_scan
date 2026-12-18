@@ -148,6 +148,42 @@
             setDynamicFavicon("qr_code", "Part");
         });
     </script>
+    <style>
+        @media (min-width: 768px) {
+            .sidebar:not(.toggled) {
+                width: 11.5rem !important;
+            }
+            .sidebar:not(.toggled) .nav-item .nav-link {
+                width: 11.5rem !important;
+            }
+            #collapseRequesting,
+            #collapseRequesting .collapse-inner {
+                width: max-content !important;
+                min-width: 100%;
+                z-index: 1050;
+            }
+        }
+        @media (max-width: 767.98px) {
+            #accordionSidebar {
+                width: 11.5rem !important;
+            }
+            #accordionSidebar .nav-item .nav-link {
+                width: 11.5rem !important;
+                display: flex !important;
+                align-items: center !important;
+                text-align: left !important;
+                padding: 0.45rem 0.75rem !important;
+            }
+            #accordionSidebar .nav-item .nav-link i {
+                margin-right: 0.5rem !important;
+                font-size: 0.85rem !important;
+            }
+            #accordionSidebar .nav-item .nav-link span {
+                font-size: 0.8rem !important;
+                display: inline !important;
+            }
+        }
+    </style>
 </head>
 
 <body id="page-top" class="sidebar-toggled">
@@ -163,7 +199,7 @@
                 <div class="sidebar-brand-icon rotate-n-15">
                     <i class="fas fa-globe"></i>
                 </div>
-                <div class="sidebar-brand-text mx-3">Iseki Scan</div>
+                <div class="sidebar-brand-text mx-3">Part</div>
             </a>
 
             <!-- Mobile Close Button -->
@@ -293,14 +329,14 @@
             <li class="nav-item {{ request()->routeIs('admin.check.unchecked*') ? 'active' : '' }}">
                 <a class="nav-link" href="{{ route('admin.check.unchecked') }}">
                     <i class="fas fa-fw fa-clipboard-list"></i>
-                    <span>6b. Data Belum Check</span></a>
+                    <span>7. Not Check</span></a>
             </li>
 
             <!-- Nav Item - Branch Record -->
             <li class="nav-item {{ request()->routeIs('admin.branch_record') ? 'active' : '' }}">
                 <a class="nav-link" href="{{ route('admin.branch_record') }}">
                     <i class="fas fa-fw fa-qrcode"></i>
-                    <span>7. Branch Record</span></a>
+                    <span>8. Branch Record</span></a>
             </li>
 
             <!-- Divider -->
@@ -315,7 +351,7 @@
             <li class="nav-item {{ request()->routeIs('admin.withdrawal') ? 'active' : '' }}">
                 <a class="nav-link" href="{{ route('admin.withdrawal') }}">
                     <i class="fas fa-fw fa-exchange-alt"></i>
-                    <span>8. Withdrawal</span></a>
+                    <span>9. Withdrawal</span></a>
             </li>
 
             <!-- Divider -->
@@ -346,43 +382,43 @@
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('missing') }}">
                     <i class="fas fa-fw fa-ban"></i>
-                    <span>9. Missing DST</span></a>
+                    <span>10. Missing DST</span></a>
             </li>
 
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('missing.mc') }}">
                     <i class="fas fa-fw fa-ban"></i>
-                    <span>10. Missing MC</span></a>
+                    <span>11. Missing MC</span></a>
             </li>
 
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('admin.missing.estimation') }}">
                     <i class="fas fa-fw fa-clock"></i>
-                    <span>11. Missing Estimation</span></a>
+                    <span>12. Missing Est</span></a>
             </li>
 
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('admin.oke.estimation') }}">
                     <i class="fas fa-fw fa-check-circle"></i>
-                    <span>12.Oke Estimation</span></a>
+                    <span>13. Ok Est</span></a>
             </li>
 
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('admin.urgents') }}">
                     <i class="fas fa-fw fa-exclamation-circle"></i>
-                    <span>13. Urgent</span></a>
+                    <span>14. Urgent</span></a>
             </li>
 
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('admin.sum') }}">
                     <i class="fas fa-fw fa-balance-scale"></i>
-                    <span>14. Sum</span></a>
+                    <span>15. Sum</span></a>
             </li>
 
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('admin.sumhistory') }}">
                     <i class="fas fa-fw fa-history"></i>
-                    <span>15.Rangkuman Sum</span></a>
+                    <span>16. Sum Resume</span></a>
             </li>
 
             <!-- Divider -->
@@ -396,19 +432,19 @@
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('achievement') }}">
                     <i class="fas fa-fw fa-trophy"></i>
-                    <span>15. Achievement</span></a>
+                    <span>16. Achievement</span></a>
             </li>
 
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('mistake') }}">
                     <i class="fas fa-fw fa-flag"></i>
-                    <span>16. Mistake</span></a>
+                    <span>17. Mistake</span></a>
             </li>
 
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('forgot') }}">
                     <i class="fas fa-fw fa-question-circle"></i>
-                    <span>17. Forgot</span></a>
+                    <span>18. Forgot</span></a>
             </li>
 
             <!-- Divider -->
@@ -423,41 +459,41 @@
             <li class="nav-item {{ request()->routeIs('admin.work_schedule') ? 'active' : '' }}">
                 <a class="nav-link" href="{{ route('admin.work_schedule') }}">
                     <i class="fas fa-fw fa-calendar-alt"></i>
-                    <span>18. Work Schedule</span></a>
+                    <span>19. Schedule</span></a>
             </li>
 
             <!-- Nav Item - User -->
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('user') }}">
                     <i class="fas fa-fw fa-user"></i>
-                    <span>19. User</span></a>
+                    <span>20. User</span></a>
             </li>
 
             <!-- Nav Item - Member -->
             <li class="nav-item">
                 <a class="nav-link" href="{{route('member')}}">
                     <i class="fas fa-fw fa-user-circle"></i>
-                    <span>20. Member</span></a>
+                    <span>21. Member</span></a>
             </li>
 
             <!-- Nav Item - Report -->
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('rack') }}">
                     <i class="fas fa-fw fa-table"></i>
-                    <span>21. Rack</span></a>
+                    <span>22. Rack</span></a>
             </li>
 
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('wa.queue') }}">
                     <i class="fab fa-fw fa-whatsapp"></i>
-                    <span>22. WA Queue</span></a>
+                    <span>23. WA Queue</span></a>
             </li>
 
             <!-- Nav Item - Stock Item -->
             <li class="nav-item {{ request()->routeIs('stock_item') ? 'active' : '' }}">
                 <a class="nav-link" href="{{ route('stock_item') }}">
                     <i class="fas fa-fw fa-boxes"></i>
-                    <span>23. Stock Item</span></a>
+                    <span>24. Stock Item</span></a>
             </li>
 
             <!-- Divider -->
@@ -598,7 +634,7 @@
     <script>
         // MOBILE SIDEBAR: Robust toggle — resize events won't close the sidebar
         (function() {
-            var sidebarOpen = false;
+            var sidebarOpen = window.innerWidth >= 768;
 
             function openSidebar() {
                 sidebarOpen = true;
@@ -610,6 +646,10 @@
                 sidebarOpen = false;
                 $('body').addClass('sidebar-toggled');
                 $('.sidebar').addClass('toggled');
+            }
+
+            if (sidebarOpen) {
+                openSidebar();
             }
 
             $(document).off('click', '#sidebarToggle, #sidebarToggleTop');
