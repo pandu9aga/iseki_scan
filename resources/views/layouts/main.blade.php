@@ -149,6 +149,15 @@
         });
     </script>
     <style>
+        #accordionSidebar .nav-item .nav-link {
+            padding: 0.4rem 0.75rem !important;
+        }
+        #accordionSidebar .sidebar-divider {
+            margin: 0.35rem 0.75rem !important;
+        }
+        #accordionSidebar .sidebar-heading {
+            padding: 0.25rem 0.75rem !important;
+        }
         @media (min-width: 768px) {
             .sidebar:not(.toggled) {
                 width: 11.5rem !important;
