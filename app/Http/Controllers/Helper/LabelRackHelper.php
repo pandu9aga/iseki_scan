@@ -22,18 +22,50 @@ class LabelRackHelper
     }
 
     /**
-     * Build 'No Rack' string from raw rack & cell fields.
+     * Build 'No Rack' string from raw rack & cell fields, paired by index.
      */
     public static function buildNoRack($rawRack, $rawCell): string
     {
-        $rackStr = self::formatField($rawRack);
-        $cellStr = self::formatField($rawCell);
+        $toArray = function ($val): array {
+            if (is_array($val)) {
+                return array_values($val);
+            }
+            if ($val === null || $val === '') {
+                return [];
+            }
+            if (is_string($val)) {
+                $decoded = json_decode($val, true);
+                if (is_array($decoded)) {
+                    return array_values($decoded);
+                }
+                return array_map('trim', explode(',', trim($val, '[]"\' ')));
+            }
+            return [(string) $val];
+        };
 
-        if ($rackStr !== '' && $cellStr !== '') {
-            return $rackStr . ' - ' . $cellStr;
+        $racks = $toArray($rawRack);
+        $cells = $toArray($rawCell);
+        $max = max(count($racks), count($cells));
+
+        if ($max === 0) {
+            return '-';
         }
 
-        return $rackStr ?: ($cellStr ?: '-');
+        $pairs = [];
+        for ($i = 0; $i < $max; $i++) {
+            $r = isset($racks[$i]) ? trim((string) $racks[$i]) : '';
+            $c = isset($cells[$i]) ? trim((string) $cells[$i]) : '';
+
+            if ($r !== '' && $c !== '') {
+                $pairs[] = $r . ' ' . $c;
+            } elseif ($r !== '') {
+                $pairs[] = $r;
+            } elseif ($c !== '') {
+                $pairs[] = $c;
+            }
+        }
+
+        return ! empty($pairs) ? implode(', ', $pairs) : '-';
     }
 
     /**

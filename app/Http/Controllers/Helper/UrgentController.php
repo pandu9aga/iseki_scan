@@ -968,9 +968,7 @@ $query = Urgent::with(['member', 'user', 'reporterMember', 'requestModel.rack', 
     {
         $rackPartList = RackPartList::where('rack_no', $codeRack)->first();
         if ($rackPartList) {
-            $rack = str_replace(['"', '[', ']', '{', '}'], '', $rackPartList->rack ?? '-');
-            $cell = str_replace(['"', '[', ']', '{', '}'], '', $rackPartList->cell ?? '-');
-            return trim($rack . ' / ' . $cell, ' /');
+            return \App\Http\Controllers\Helper\LabelRackHelper::buildNoRack($rackPartList->rack, $rackPartList->cell);
         }
         return '-';
     }
