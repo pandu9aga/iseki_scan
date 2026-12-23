@@ -512,6 +512,13 @@
                     <span>25. Rack Stock</span></a>
             </li>
 
+            <!-- Nav Item - List Picking -->
+            <li class="nav-item">
+                <a class="nav-link" href="{{ route('admin.picking_list.index') }}">
+                    <i class="fas fa-fw fa-clipboard-list"></i>
+                    <span>26. List Picking</span></a>
+            </li>
+
             <!-- Divider -->
             <hr class="sidebar-divider d-none d-md-block">
 

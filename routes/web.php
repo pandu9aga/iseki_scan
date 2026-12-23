@@ -194,6 +194,11 @@ Route::middleware(AdminMiddleware::class)->group(function () {
     Route::get('/admin/rack-stock/export', [\App\Http\Controllers\Admin\RackPartStockController::class, 'export'])->name('admin.rack_stock.export');
     Route::post('/admin/rack-stock/import', [\App\Http\Controllers\Admin\RackPartStockController::class, 'import'])->name('admin.rack_stock.import');
     Route::post('/admin/rack-stock/{id}', [\App\Http\Controllers\Admin\RackPartStockController::class, 'update'])->name('admin.rack_stock.update');
+
+    Route::get('/admin/picking-list', [\App\Http\Controllers\Admin\PickingListController::class, 'index'])->name('admin.picking_list.index');
+    Route::get('/admin/picking-list/data', [\App\Http\Controllers\Admin\PickingListController::class, 'data'])->name('admin.picking_list.data');
+    Route::post('/admin/picking-list/import', [\App\Http\Controllers\Admin\PickingListController::class, 'import'])->name('admin.picking_list.import');
+
     // Admin Requesting (scan barcode to create request)
     Route::get('/admin_requesting', [AdminRequestingController::class, 'index'])->name('admin.requesting');
     Route::post('/admin_requesting/create', [AdminRequestingController::class, 'create'])->name('admin.requesting.create');
