@@ -188,6 +188,12 @@ Route::middleware(AdminMiddleware::class)->group(function () {
     Route::get('/admin/branch_record', [AdminBranchRecordController::class, 'index'])->name('admin.branch_record');
     Route::get('/admin/branch_record/export', [AdminBranchRecordController::class, 'export'])->name('admin.branch_record.export');
 
+    Route::get('/admin/rack-stock', [\App\Http\Controllers\Admin\RackPartStockController::class, 'index'])->name('admin.rack_stock.index');
+    Route::get('/admin/rack-stock/data', [\App\Http\Controllers\Admin\RackPartStockController::class, 'data'])->name('admin.rack_stock.data');
+    Route::post('/admin/rack-stock/sync', [\App\Http\Controllers\Admin\RackPartStockController::class, 'syncFromLabel'])->name('admin.rack_stock.sync');
+    Route::get('/admin/rack-stock/export', [\App\Http\Controllers\Admin\RackPartStockController::class, 'export'])->name('admin.rack_stock.export');
+    Route::post('/admin/rack-stock/import', [\App\Http\Controllers\Admin\RackPartStockController::class, 'import'])->name('admin.rack_stock.import');
+    Route::post('/admin/rack-stock/{id}', [\App\Http\Controllers\Admin\RackPartStockController::class, 'update'])->name('admin.rack_stock.update');
     // Admin Requesting (scan barcode to create request)
     Route::get('/admin_requesting', [AdminRequestingController::class, 'index'])->name('admin.requesting');
     Route::post('/admin_requesting/create', [AdminRequestingController::class, 'create'])->name('admin.requesting.create');

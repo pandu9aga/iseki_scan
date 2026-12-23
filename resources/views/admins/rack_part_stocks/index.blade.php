@@ -1,0 +1,219 @@
+@extends('layouts.main')
+
+@section('content')
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-3">
+        <h1 class="h4 mb-0 text-gray-800">Rack Stock (Persiapan Auto Request)</h1>
+        <div class="d-flex flex-wrap" style="gap: 6px;">
+            <a href="{{ route('admin.rack_stock.export') }}" id="btnExportRackStock" class="btn btn-success btn-sm">
+                <i class="fas fa-file-excel mr-1"></i> Export Excel
+            </a>
+            <button type="button" class="btn btn-info btn-sm" data-toggle="modal" data-target="#importRackStockModal">
+                <i class="fas fa-file-upload mr-1"></i> Import Excel
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnSyncLabel">
+                <i class="fas fa-sync-alt mr-1"></i> Sync dari iseki_label
+            </button>
+        </div>
+    </div>
+
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show py-2" role="alert">
+            {{ session('success') }}
+            <button type="button" class="close py-2" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    @endif
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-2 d-flex flex-wrap align-items-center justify-content-between">
+            <h6 class="m-0 font-weight-bold text-primary">Daftar Kapasitas & Stok Part per Rak/Cell</h6>
+            <div class="d-flex align-items-center">
+                <label for="filterAreaPrefix" class="small mb-0 mr-2 font-weight-bold">Filter Area:</label>
+                <select id="filterAreaPrefix" class="form-control form-control-sm" style="width: 170px;">
+                    <option value="ALL">Semua Area</option>
+                    <option value="M">M (Tengah)</option>
+                    <option value="E">E (Timur)</option>
+                    <option value="W">W (Barat)</option>
+                    <option value="GR">GR</option>
+                    <option value="P">P (Painting)</option>
+                </select>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-sm table-hover" id="rackStockTable" width="100%" cellspacing="0" style="font-size: 13px;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th class="text-center" style="width:40px;">No</th>
+                            <th>Rack No</th>
+                            <th>Item Code</th>
+                            <th>Part Name</th>
+                            <th>Lokasi (Rack Cell)</th>
+                            <th class="text-center">Qty / Pack</th>
+                            <th class="text-center">Max Qty</th>
+                            <th class="text-center">Current Qty</th>
+                            <th class="text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Import Excel -->
+<div class="modal fade" id="importRackStockModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h6 class="modal-title font-weight-bold"><i class="fas fa-file-upload mr-1"></i> Import Update / Create Rack Stock</h6>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form action="{{ route('admin.rack_stock.import') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                <div class="modal-body">
+                    <div class="form-group mb-2">
+                        <label class="small font-weight-bold">Pilih File Excel (.xlsx / .xls)</label>
+                        <input type="file" name="excel" class="form-control-file" accept=".xlsx,.xls" required>
+                    </div>
+                    <small class="text-muted d-block">
+                        Format kolom: <strong>No | Rack No | Location | Qty Per Pack | Max Qty | Current Qty</strong>.<br>
+                        - Kolom Location diisi abjad awal lokasi (misal: M, W, E, P, GR).<br>
+                        - Kolom Qty yang dikosongkan tidak akan diubah; jika diisi <strong>0</strong> akan diupdate menjadi 0.
+                    </small>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-info btn-sm">Upload &amp; Proses</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edit Stok Rak -->
+<div class="modal fade" id="editStockModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h6 class="modal-title font-weight-bold"><i class="fas fa-edit mr-1"></i> Edit Stok Rak</h6>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="editStockForm">
+                @csrf
+                <input type="hidden" id="editStockId">
+                <div class="modal-body">
+                    <div class="small text-muted mb-2" id="editStockInfo"></div>
+                    <div class="form-group mb-2">
+                        <label class="small mb-1">Satuan Kemasan (Qty / Pack)</label>
+                        <input type="number" class="form-control form-control-sm" id="editQtyPerPack" min="0" required>
+                    </div>
+                    <div class="form-group mb-2">
+                        <label class="small mb-1">Max Qty di Rak</label>
+                        <input type="number" class="form-control form-control-sm" id="editMaxQty" min="0" required>
+                    </div>
+                    <div class="form-group mb-0">
+                        <label class="small mb-1">Current Qty (Saat Ini)</label>
+                        <input type="number" class="form-control form-control-sm" id="editCurrentQty" min="0" required>
+                    </div>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-warning btn-sm" id="btnSaveStock">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endsection
+
+@section('style')
+<link href="{{ asset('vendor/datatables/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
+@endsection
+
+@section('script')
+<script src="{{ asset('vendor/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('vendor/datatables/dataTables.bootstrap4.min.js') }}"></script>
+<script>
+var rackStockTable;
+$(document).ready(function() {
+    rackStockTable = $('#rackStockTable').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: {
+            url: '{{ route("admin.rack_stock.data") }}',
+            data: function(d) {
+                d.area_prefix = $('#filterAreaPrefix').val();
+            }
+        },
+        columns: [
+            { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'text-center' },
+            { data: 'rack_no', name: 'rack_no' },
+            { data: 'item_code', name: 'item_code' },
+            { data: 'part_name', name: 'part_name' },
+            { data: 'lokasi', name: 'rack' },
+            { data: 'qty_per_pack', name: 'qty_per_pack', className: 'text-center font-weight-bold' },
+            { data: 'max_qty', name: 'max_qty', className: 'text-center font-weight-bold' },
+            { data: 'current_qty', name: 'current_qty', className: 'text-center font-weight-bold' },
+            { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-center' }
+        ]
+    });
+
+    $('#filterAreaPrefix').on('change', function() {
+        var prefix = $(this).val();
+        $('#btnExportRackStock').attr('href', '{{ route("admin.rack_stock.export") }}?area_prefix=' + encodeURIComponent(prefix));
+        rackStockTable.ajax.reload();
+    });
+
+    $('#btnSyncLabel').on('click', function() {
+        var btn = $(this);
+        btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Syncing...');
+        $.post('{{ route("admin.rack_stock.sync") }}', { _token: '{{ csrf_token() }}' }, function(res) {
+            btn.prop('disabled', false).html('<i class="fas fa-sync-alt mr-1"></i> Sync dari iseki_label');
+            alert(res.message);
+            rackStockTable.ajax.reload(null, false);
+        }).fail(function() {
+            btn.prop('disabled', false).html('<i class="fas fa-sync-alt mr-1"></i> Sync dari iseki_label');
+            alert('Gagal melakukan sinkronisasi.');
+        });
+    });
+
+    $('#editStockForm').on('submit', function(e) {
+        e.preventDefault();
+        var id = $('#editStockId').val();
+        var btn = $('#btnSaveStock');
+        btn.prop('disabled', true).text('Menyimpan...');
+        $.post('{{ url("/admin/rack-stock") }}/' + id, {
+            _token: '{{ csrf_token() }}',
+            qty_per_pack: $('#editQtyPerPack').val(),
+            max_qty: $('#editMaxQty').val(),
+            current_qty: $('#editCurrentQty').val()
+        }, function(res) {
+            btn.prop('disabled', false).text('Simpan');
+            if (res.success) {
+                $('#editStockModal').modal('hide');
+                rackStockTable.ajax.reload(null, false);
+            }
+        }).fail(function() {
+            btn.prop('disabled', false).text('Simpan');
+            alert('Gagal menyimpan data.');
+        });
+    });
+});
+
+function openEditStockModal(id, rackNo, itemCode, lokasi, qtyPerPack, maxQty, currentQty) {
+    $('#editStockId').val(id);
+    $('#editStockInfo').html('<strong>' + rackNo + '</strong> | ' + (itemCode || '-') + '<br>Lokasi: ' + (lokasi || '-'));
+    $('#editQtyPerPack').val(qtyPerPack);
+    $('#editMaxQty').val(maxQty);
+    $('#editCurrentQty').val(currentQty);
+    $('#editStockModal').modal('show');
+}
+</script>
+@endsection

@@ -505,6 +505,13 @@
                     <span>24. Stock Item</span></a>
             </li>
 
+            <!-- Nav Item - Rack Stock (Auto Request Prep) -->
+            <li class="nav-item">
+                <a class="nav-link" href="{{ route('admin.rack_stock.index') }}">
+                    <i class="fas fa-fw fa-boxes"></i>
+                    <span>25. Rack Stock</span></a>
+            </li>
+
             <!-- Divider -->
             <hr class="sidebar-divider d-none d-md-block">
 
