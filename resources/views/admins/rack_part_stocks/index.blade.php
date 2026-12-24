@@ -3,7 +3,7 @@
 @section('content')
 <div class="container-fluid">
     <div class="d-sm-flex align-items-center justify-content-between mb-3">
-        <h1 class="h4 mb-0 text-gray-800">Rack Stock (Persiapan Auto Request)</h1>
+        <h1 class="h4 mb-0 text-gray-800">Rack Stock</h1>
         <div class="d-flex flex-wrap" style="gap: 6px;">
             <a href="{{ route('admin.rack_stock.export') }}" id="btnExportRackStock" class="btn btn-success btn-sm">
                 <i class="fas fa-file-excel mr-1"></i> Export Excel
@@ -36,6 +36,7 @@
                     <option value="M">M (Tengah)</option>
                     <option value="E">E (Timur)</option>
                     <option value="W">W (Barat)</option>
+                    <option value="I">I (Inspeksi)</option>
                     <option value="GR">GR</option>
                     <option value="P">P (Painting)</option>
                 </select>

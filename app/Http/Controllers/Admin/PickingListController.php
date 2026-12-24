@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\PickingList;
 use App\Models\Rack;
+use App\Models\RackPartStock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -72,6 +73,7 @@ class PickingListController extends Controller
         $accumulated = [];
         $areaLocations = [];
         $allCodeRacks = [];
+        $validRacksCache = [];
 
         foreach ($spreadsheet->getAllSheets() as $sheet) {
             $sheetTitleLower = strtolower(trim($sheet->getTitle()));
@@ -91,6 +93,15 @@ class PickingListController extends Controller
             }
 
             $areaLocations[$matchedArea] = $matchedLocation;
+
+            if (! isset($validRacksCache[$matchedLocation])) {
+                $validRacksCache[$matchedLocation] = RackPartStock::where('rack', 'like', $matchedLocation . '%')
+                    ->pluck('rack_no')
+                    ->map(fn ($r) => strtoupper(trim((string) $r)))
+                    ->flip()
+                    ->all();
+            }
+            $validRacksForLocation = $validRacksCache[$matchedLocation];
 
             $highestColumnIndex = Coordinate::columnIndexFromString($sheet->getHighestColumn());
             $highestRow = $sheet->getHighestRow();
@@ -124,6 +135,10 @@ class PickingListController extends Controller
                 $codeRack = trim((string) $rackCell->getCalculatedValue());
 
                 if ($codeRack === '' || $rackCell->getStyle()->getFont()->getStrikethrough()) {
+                    continue;
+                }
+
+                if (! isset($validRacksForLocation[strtoupper($codeRack)])) {
                     continue;
                 }
 
