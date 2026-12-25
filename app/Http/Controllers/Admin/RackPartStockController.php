@@ -15,7 +15,50 @@ class RackPartStockController extends Controller
 {
     public function index()
     {
-        return view('admins.rack_part_stocks.index');
+        $minPercent = 30;
+        $activeAreas = [];
+        try {
+            $row = \Illuminate\Support\Facades\DB::table('app_settings')->where('key', 'rack_stock_min_percent')->first();
+            if ($row) {
+                $minPercent = (int) $row->value;
+            }
+            $areaRow = \Illuminate\Support\Facades\DB::table('app_settings')->where('key', 'rack_stock_active_areas')->first();
+            if ($areaRow) {
+                $decoded = json_decode($areaRow->value, true);
+                if (is_array($decoded)) {
+                    $activeAreas = $decoded;
+                }
+            }
+        } catch (\Throwable $e) {
+            // fallback defaults
+        }
+
+        return view('admins.rack_part_stocks.index', compact('minPercent', 'activeAreas'));
+    }
+
+    public function updateThreshold(Request $request)
+    {
+        $validated = $request->validate([
+            'min_percent' => 'required|integer|min:1|max:100',
+            'active_areas' => 'nullable|array',
+            'active_areas.*' => 'string',
+        ]);
+
+        \Illuminate\Support\Facades\DB::table('app_settings')->updateOrInsert(
+            ['key' => 'rack_stock_min_percent'],
+            ['value' => (string) $validated['min_percent'], 'updated_at' => now()]
+        );
+
+        $activeAreas = array_values(array_map('strtoupper', $validated['active_areas'] ?? []));
+        \Illuminate\Support\Facades\DB::table('app_settings')->updateOrInsert(
+            ['key' => 'rack_stock_active_areas'],
+            ['value' => json_encode($activeAreas), 'updated_at' => now()]
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Pengaturan Auto Request berhasil disimpan (' . $validated['min_percent'] . '%, Area: ' . (empty($activeAreas) ? 'Tidak ada' : implode(', ', $activeAreas)) . ').',
+        ]);
     }
 
     public function data(Request $request)
@@ -38,7 +81,7 @@ class RackPartStockController extends Controller
                 return $r !== '' ? $r : ($c !== '' ? $c : '-');
             })
             ->addColumn('action', function ($row) {
-                return '<button type="button" class="btn btn-warning btn-xs" onclick="openEditStockModal('
+                return '<button type="button" class="btn btn-warning btn-sm" title="Edit" onclick="openEditStockModal('
                     . $row->id . ', \''
                     . e($row->rack_no) . '\', \''
                     . e($row->item_code ?? '') . '\', \''
@@ -46,7 +89,7 @@ class RackPartStockController extends Controller
                     . (int) $row->qty_per_pack . ', '
                     . (int) $row->max_qty . ', '
                     . (int) $row->current_qty
-                    . ')"><i class="fas fa-edit"></i> Edit</button>';
+                    . ')"><i class="fas fa-edit"></i></button>';
             })
             ->rawColumns(['action'])
             ->make(true);

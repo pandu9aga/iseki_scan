@@ -430,6 +430,13 @@
                     <span>16. Sum Resume</span></a>
             </li>
 
+            <!-- Nav Item - Auto Req Log -->
+            <li class="nav-item">
+                <a class="nav-link" href="{{ route('admin.auto_req_log.index') }}">
+                    <i class="fas fa-fw fa-history"></i>
+                    <span>17. Auto Req Log</span></a>
+            </li>
+
             <!-- Divider -->
             <hr class="sidebar-divider">
 
@@ -441,19 +448,19 @@
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('achievement') }}">
                     <i class="fas fa-fw fa-trophy"></i>
-                    <span>16. Achievement</span></a>
+                    <span>18. Achievement</span></a>
             </li>
 
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('mistake') }}">
                     <i class="fas fa-fw fa-flag"></i>
-                    <span>17. Mistake</span></a>
+                    <span>19. Mistake</span></a>
             </li>
 
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('forgot') }}">
                     <i class="fas fa-fw fa-question-circle"></i>
-                    <span>18. Forgot</span></a>
+                    <span>20. Forgot</span></a>
             </li>
 
             <!-- Divider -->
@@ -468,55 +475,55 @@
             <li class="nav-item {{ request()->routeIs('admin.work_schedule') ? 'active' : '' }}">
                 <a class="nav-link" href="{{ route('admin.work_schedule') }}">
                     <i class="fas fa-fw fa-calendar-alt"></i>
-                    <span>19. Schedule</span></a>
+                    <span>21. Schedule</span></a>
             </li>
 
             <!-- Nav Item - User -->
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('user') }}">
                     <i class="fas fa-fw fa-user"></i>
-                    <span>20. User</span></a>
+                    <span>22. User</span></a>
             </li>
 
             <!-- Nav Item - Member -->
             <li class="nav-item">
                 <a class="nav-link" href="{{route('member')}}">
                     <i class="fas fa-fw fa-user-circle"></i>
-                    <span>21. Member</span></a>
+                    <span>23. Member</span></a>
             </li>
 
             <!-- Nav Item - Report -->
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('rack') }}">
                     <i class="fas fa-fw fa-table"></i>
-                    <span>22. Rack</span></a>
+                    <span>24. Rack</span></a>
             </li>
 
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('wa.queue') }}">
                     <i class="fab fa-fw fa-whatsapp"></i>
-                    <span>23. WA Queue</span></a>
+                    <span>25. WA Queue</span></a>
             </li>
 
             <!-- Nav Item - Stock Item -->
             <li class="nav-item {{ request()->routeIs('stock_item') ? 'active' : '' }}">
                 <a class="nav-link" href="{{ route('stock_item') }}">
                     <i class="fas fa-fw fa-boxes"></i>
-                    <span>24. Stock Item</span></a>
+                    <span>26. Stock Item</span></a>
             </li>
 
             <!-- Nav Item - Rack Stock (Auto Request Prep) -->
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('admin.rack_stock.index') }}">
                     <i class="fas fa-fw fa-boxes"></i>
-                    <span>25. Rack Stock</span></a>
+                    <span>27. Rack Stock</span></a>
             </li>
 
             <!-- Nav Item - List Picking -->
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('admin.picking_list.index') }}">
                     <i class="fas fa-fw fa-clipboard-list"></i>
-                    <span>26. List Picking</span></a>
+                    <span>28. List Picking</span></a>
             </li>
 
             <!-- Divider -->

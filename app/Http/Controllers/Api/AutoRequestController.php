@@ -1,0 +1,179 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\AutoRequestLog;
+use App\Models\Member;
+use App\Models\PickingList;
+use App\Models\RackPartStock;
+use App\Models\Request as RequestModel;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+class AutoRequestController extends Controller
+{
+    public function processPicking(Request $request)
+    {
+        $typeTractor = trim((string) $request->input('type_tractor', ''));
+        $areasInput = $request->input('areas', $request->input('area'));
+
+        if ($typeTractor === '' || empty($areasInput)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'type_tractor dan area wajib diisi.',
+            ], 422);
+        }
+
+        $areas = is_array($areasInput) ? $areasInput : [$areasInput];
+        $areas = array_values(array_filter(array_map(fn ($a) => strtolower(trim((string) $a)), $areas)));
+
+        $minPercent = 30;
+        $activeAreas = [];
+        try {
+            $setting = DB::table('app_settings')->where('key', 'rack_stock_min_percent')->first();
+            if ($setting) {
+                $minPercent = (int) $setting->value;
+            }
+            $areaSetting = DB::table('app_settings')->where('key', 'rack_stock_active_areas')->first();
+            if ($areaSetting) {
+                $decoded = json_decode($areaSetting->value, true);
+                if (is_array($decoded)) {
+                    $activeAreas = array_map('strtoupper', $decoded);
+                }
+            }
+        } catch (\Throwable $e) {
+            // fallback defaults
+        }
+
+        $pickingItems = PickingList::where('type_tractor', $typeTractor)
+            ->whereIn('area', $areas)
+            ->get();
+
+        if ($pickingItems->isEmpty()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Tidak ada item di picking_lists untuk tipe traktor dan area tersebut.',
+                'reduced' => 0,
+                'requested' => 0,
+                'skipped' => 0,
+            ]);
+        }
+
+        $systemMember = Member::where('Name_Member', 'system')->first();
+        $idSystem = $systemMember ? $systemMember->Id_Member : 35;
+
+        $now = Carbon::now();
+        $nowDate = $now->format('Y-m-d');
+        $nowTime = $now->format('H:i:s');
+
+        $reducedCount = 0;
+        $requestedCount = 0;
+        $skippedCount = 0;
+
+        foreach ($pickingItems as $item) {
+            if (! in_array(strtoupper((string) $item->location), $activeAreas, true)) {
+                continue;
+            }
+
+            $stock = RackPartStock::where('rack_no', $item->code_rack)
+                ->where('rack', 'like', $item->location . '%')
+                ->first();
+
+            if (! $stock) {
+                continue;
+            }
+
+            $newQty = max(0, (int) $stock->current_qty - (int) $item->qty_pick);
+            $stock->update(['current_qty' => $newQty]);
+            $reducedCount++;
+
+            if ($stock->max_qty <= 0) {
+                continue;
+            }
+
+            $percentRemaining = ($newQty / $stock->max_qty) * 100;
+            if ($percentRemaining > $minPercent) {
+                continue;
+            }
+
+            if ($stock->qty_per_pack > 0) {
+                $needed = max(0, (int) $stock->max_qty - $newQty);
+                $packCount = (int) round($needed / (int) $stock->qty_per_pack);
+                if ($packCount < 1) {
+                    $packCount = 1;
+                }
+                $sumRequest = $packCount * (int) $stock->qty_per_pack;
+            } else {
+                $sumRequest = max(1, (int) round((int) $stock->max_qty * 0.5));
+            }
+
+            // Cek apakah sudah ada request aktif (Waiting, Shipping, dll / selain Done)
+            $existingRequest = RequestModel::where('Code_Rack', $item->code_rack)
+                ->whereNotIn('Status_Request', ['Done', 'done', 'Selesai', 'Finish'])
+                ->orderBy('Id_Request', 'desc')
+                ->first();
+
+            if ($existingRequest) {
+                AutoRequestLog::create([
+                    'log_date' => $nowDate,
+                    'log_time' => $nowTime,
+                    'code_rack' => $item->code_rack,
+                    'item_code' => $stock->item_code ?? $item->item_code,
+                    'part_name' => $stock->part_name ?? $item->part_name,
+                    'area' => $item->area,
+                    'location' => $item->location,
+                    'type_tractor' => $typeTractor,
+                    'current_qty' => $newQty,
+                    'max_qty' => $stock->max_qty,
+                    'qty_per_pack' => $stock->qty_per_pack,
+                    'suggested_sum_request' => $sumRequest,
+                    'status' => 'skipped',
+                    'reason' => 'Sudah ada request berstatus ' . $existingRequest->Status_Request,
+                    'id_request' => $existingRequest->Id_Request,
+                ]);
+                $skippedCount++;
+                continue;
+            }
+
+            $newReq = RequestModel::create([
+                'Day_Request' => $nowDate,
+                'Time_Request' => $nowTime,
+                'Code_Item_Rack' => $stock->item_code ?? $item->item_code ?? '-',
+                'Code_Rack' => $item->code_rack,
+                'Id_User' => $idSystem,
+                'Status_Request' => 'Waiting',
+                'Sum_Request' => $sumRequest,
+                'Area_Request' => $item->area,
+            ]);
+
+            AutoRequestLog::create([
+                'log_date' => $nowDate,
+                'log_time' => $nowTime,
+                'code_rack' => $item->code_rack,
+                'item_code' => $stock->item_code ?? $item->item_code,
+                'part_name' => $stock->part_name ?? $item->part_name,
+                'area' => $item->area,
+                'location' => $item->location,
+                'type_tractor' => $typeTractor,
+                'current_qty' => $newQty,
+                'max_qty' => $stock->max_qty,
+                'qty_per_pack' => $stock->qty_per_pack,
+                'suggested_sum_request' => $sumRequest,
+                'status' => 'requested',
+                'reason' => 'Auto request berhasil dibuat',
+                'id_request' => $newReq->Id_Request,
+            ]);
+            $requestedCount++;
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => "Proses selesai: $reducedCount rak dikurangi, $requestedCount auto-request dibuat, $skippedCount dilewati.",
+            'reduced' => $reducedCount,
+            'requested' => $requestedCount,
+            'skipped' => $skippedCount,
+        ]);
+    }
+}

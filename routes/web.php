@@ -193,11 +193,15 @@ Route::middleware(AdminMiddleware::class)->group(function () {
     Route::post('/admin/rack-stock/sync', [\App\Http\Controllers\Admin\RackPartStockController::class, 'syncFromLabel'])->name('admin.rack_stock.sync');
     Route::get('/admin/rack-stock/export', [\App\Http\Controllers\Admin\RackPartStockController::class, 'export'])->name('admin.rack_stock.export');
     Route::post('/admin/rack-stock/import', [\App\Http\Controllers\Admin\RackPartStockController::class, 'import'])->name('admin.rack_stock.import');
+    Route::post('/admin/rack-stock/threshold', [\App\Http\Controllers\Admin\RackPartStockController::class, 'updateThreshold'])->name('admin.rack_stock.threshold');
     Route::post('/admin/rack-stock/{id}', [\App\Http\Controllers\Admin\RackPartStockController::class, 'update'])->name('admin.rack_stock.update');
 
     Route::get('/admin/picking-list', [\App\Http\Controllers\Admin\PickingListController::class, 'index'])->name('admin.picking_list.index');
     Route::get('/admin/picking-list/data', [\App\Http\Controllers\Admin\PickingListController::class, 'data'])->name('admin.picking_list.data');
     Route::post('/admin/picking-list/import', [\App\Http\Controllers\Admin\PickingListController::class, 'import'])->name('admin.picking_list.import');
+
+    Route::get('/admin/auto-req-log', [\App\Http\Controllers\Admin\AutoRequestLogController::class, 'index'])->name('admin.auto_req_log.index');
+    Route::get('/admin/auto-req-log/data', [\App\Http\Controllers\Admin\AutoRequestLogController::class, 'data'])->name('admin.auto_req_log.data');
 
     // Admin Requesting (scan barcode to create request)
     Route::get('/admin_requesting', [AdminRequestingController::class, 'index'])->name('admin.requesting');
@@ -430,7 +434,9 @@ Route::get('/admin', [MainController::class, 'admin'])->name('admin');
 Route::post('/admin/create', [MainController::class, 'create'])->name('admin.create');
 
 Route::post('/api/marshalling-empty', [AreaScanController::class, 'marshallingEmpty']);
+Route::post('/api/auto-request-picking', [\App\Http\Controllers\Api\AutoRequestController::class, 'processPicking']);
 Route::get('/record/{id}/photos', [RecordController::class, 'getPhotos'])->name('record.photos.index');
+Route::get('/record/stock-slots', [RecordController::class, 'getStockSlots'])->name('record.stockSlots');
 
 Route::middleware(AreaMiddleware::class)->group(function () {
     Route::get('/area/scan', [AreaScanController::class, 'index'])->name('area.scan');

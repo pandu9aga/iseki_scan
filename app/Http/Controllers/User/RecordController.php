@@ -191,6 +191,15 @@ class RecordController extends Controller
                 $this->saveRecordPhotos($record, $request->file('photos'));
             }
 
+            // Tambah current_qty di rack_part_stocks
+            $stockId = $request->input('rack_part_stock_id');
+            $stock = $stockId
+                ? \App\Models\RackPartStock::find($stockId)
+                : \App\Models\RackPartStock::where('rack_no', $validated['Code_Rack'])->first();
+            if ($stock) {
+                $stock->increment('current_qty', (int) $validated['Sum_Record']);
+            }
+
             // Auto-deteksi Part Sum Not Match: Sum_Request - Sum_Record >= 5
             $mismatchCreated = false;
             if (
@@ -885,5 +894,44 @@ class RecordController extends Controller
             'success' => true,
             'message' => 'Foto berhasil dihapus.',
         ]);
+    }
+
+    /**
+     * Get rack_part_stocks slots for a given Code_Rack
+     */
+    public function getStockSlots(Request $request)
+    {
+        $codeRack = trim((string) $request->input('Code_Rack', ''));
+        if ($codeRack === '') {
+            return response()->json(['slots' => []]);
+        }
+
+        $areaLabels = [
+            'M'  => 'M - Tengah',
+            'W'  => 'W - Barat',
+            'E'  => 'E - Timur',
+            'I'  => 'I - Inspeksi',
+            'P'  => 'P - Painting',
+            'GR' => 'GR - Gear',
+        ];
+
+        $slots = \App\Models\RackPartStock::where('rack_no', $codeRack)
+            ->get()
+            ->map(function ($s) use ($areaLabels) {
+                $upper = strtoupper(trim((string) $s->rack));
+                $prefix = str_starts_with($upper, 'GR') ? 'GR' : ($upper !== '' ? $upper[0] : '');
+                $areaLabel = $areaLabels[$prefix] ?? ($prefix !== '' ? $prefix : 'Lainnya');
+                $lokasi = trim($s->rack . ' ' . $s->cell);
+
+                return [
+                    'id' => $s->id,
+                    'rack' => $s->rack,
+                    'cell' => $s->cell,
+                    'lokasi' => $lokasi !== '' ? $lokasi : '-',
+                    'area_label' => $areaLabel,
+                ];
+            });
+
+        return response()->json(['slots' => $slots]);
     }
 }

@@ -701,7 +701,32 @@
     function proceedRecord(idRequest) {
         let form = $("#recordForm");
         form.append(`<input type="hidden" name="Id_Request" value="${idRequest}">`);
-        form.submit();
+        let codeRack = $("#Code_Rack").val();
+
+        $.get("{{ route('record.stockSlots') }}", { Code_Rack: codeRack }, function(res) {
+            let slots = res.slots || [];
+            if (slots.length > 1) {
+                $("#selectStockAreaCodeRack").text(codeRack);
+                let container = $("#selectStockAreaButtons").empty();
+                slots.forEach(function(slot) {
+                    let btn = $(`<button type="button" class="btn btn-outline-primary btn-sm font-weight-bold">${slot.area_label} <small class="text-muted">(${slot.lokasi})</small></button>`);
+                    btn.on("click", function() {
+                        form.append(`<input type="hidden" name="rack_part_stock_id" value="${slot.id}">`);
+                        $("#selectStockAreaModal").modal("hide");
+                        form.submit();
+                    });
+                    container.append(btn);
+                });
+                $("#selectStockAreaModal").modal("show");
+            } else {
+                if (slots.length === 1) {
+                    form.append(`<input type="hidden" name="rack_part_stock_id" value="${slots[0].id}">`);
+                }
+                form.submit();
+            }
+        }).fail(function() {
+            form.submit();
+        });
     }
 
     $("#saveBtn").on("click", function() {

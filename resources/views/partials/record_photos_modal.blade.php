@@ -1,3 +1,21 @@
+<!-- Modal Pilih Area Rack Stock (jika part ada di > 1 area) -->
+<div class="modal fade" id="selectStockAreaModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h6 class="modal-title font-weight-bold"><i class="fas fa-map-marker-alt mr-1"></i> Pilih Area Rack</h6>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body text-center">
+                <p class="small mb-2">Part <strong id="selectStockAreaCodeRack"></strong> berikut adalah di area:</p>
+                <div id="selectStockAreaButtons" class="d-flex flex-column" style="gap: 8px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Modal Show Record Photos -->
 <div class="modal fade" id="recordPhotosModal" tabindex="-1" role="dialog" aria-labelledby="recordPhotosModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">

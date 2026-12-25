@@ -114,6 +114,15 @@ class AdminRecordingController extends Controller
                 }
             }
 
+            // Tambah current_qty di rack_part_stocks
+            $stockId = $request->input('rack_part_stock_id');
+            $stock = $stockId
+                ? \App\Models\RackPartStock::find($stockId)
+                : \App\Models\RackPartStock::where('rack_no', $validated['Code_Rack'])->first();
+            if ($stock) {
+                $stock->increment('current_qty', (int) $validated['Sum_Record']);
+            }
+
             // Auto-deteksi Part Sum Not Match: Sum_Request - Sum_Record >= 5
             $mismatchCreated = false;
             if ($Id_Request && $matchingRequest

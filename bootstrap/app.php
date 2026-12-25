@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->validateCsrfTokens(except: [
             '/api/marshalling-empty',
+            '/api/auto-request-picking',
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

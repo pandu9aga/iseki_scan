@@ -4,7 +4,23 @@
 <div class="container-fluid">
     <div class="d-sm-flex align-items-center justify-content-between mb-3">
         <h1 class="h4 mb-0 text-gray-800">Rack Stock</h1>
-        <div class="d-flex flex-wrap" style="gap: 6px;">
+        <div class="d-flex flex-wrap align-items-center" style="gap: 6px;">
+            <div class="d-flex flex-wrap align-items-center mr-2" style="gap: 6px;">
+                <span class="small font-weight-bold">Area Aktif:</span>
+                @foreach(['M', 'W', 'E', 'I', 'P', 'GR'] as $areaOpt)
+                    <label class="small mb-0 d-flex align-items-center" style="cursor: pointer; gap: 2px;">
+                        <input type="checkbox" class="active-area-checkbox" value="{{ $areaOpt }}" {{ in_array($areaOpt, $activeAreas ?? []) ? 'checked' : '' }}>
+                        <span>{{ $areaOpt }}</span>
+                    </label>
+                @endforeach
+            </div>
+            <div class="d-flex align-items-center mr-2">
+                <label for="inputMinPercent" class="small mb-0 mr-1 font-weight-bold">Batas Auto Req (%):</label>
+                <input type="number" id="inputMinPercent" class="form-control form-control-sm text-center" style="width: 65px;" min="1" max="100" value="{{ $minPercent ?? 30 }}">
+                <button type="button" class="btn btn-dark btn-sm ml-1" id="btnSaveThreshold" title="Simpan Batas Persentase">
+                    <i class="fas fa-save"></i>
+                </button>
+            </div>
             <a href="{{ route('admin.rack_stock.export') }}" id="btnExportRackStock" class="btn btn-success btn-sm">
                 <i class="fas fa-file-excel mr-1"></i> Export Excel
             </a>
@@ -27,17 +43,18 @@
     @endif
 
     <div class="card shadow mb-4">
-        <div class="card-header py-2 d-flex flex-wrap align-items-center justify-content-between">
-            <h6 class="m-0 font-weight-bold text-primary">Daftar Kapasitas & Stok Part per Rak/Cell</h6>
-            <div class="d-flex align-items-center">
-                <label for="filterAreaPrefix" class="small mb-0 mr-2 font-weight-bold">Filter Area:</label>
+        <div class="card-header py-2 d-flex flex-wrap align-items-center justify-content-between" style="gap: 8px;">
+            <h6 class="m-0 font-weight-bold text-primary">Daftar Kapasitas &amp; Stok Part per Rak/Cell</h6>
+            <div class="d-flex flex-wrap align-items-center" style="gap: 10px;">
+                <div class="d-flex align-items-center">
+                    <label for="filterAreaPrefix" class="small mb-0 mr-2 font-weight-bold">Filter Area:</label>
                 <select id="filterAreaPrefix" class="form-control form-control-sm" style="width: 170px;">
                     <option value="ALL">Semua Area</option>
                     <option value="M">M (Tengah)</option>
                     <option value="E">E (Timur)</option>
                     <option value="W">W (Barat)</option>
                     <option value="I">I (Inspeksi)</option>
-                    <option value="GR">GR</option>
+                    <option value="GR">GR (Gear)</option>
                     <option value="P">P (Painting)</option>
                 </select>
             </div>
@@ -170,6 +187,27 @@ $(document).ready(function() {
         var prefix = $(this).val();
         $('#btnExportRackStock').attr('href', '{{ route("admin.rack_stock.export") }}?area_prefix=' + encodeURIComponent(prefix));
         rackStockTable.ajax.reload();
+    });
+
+    $('#btnSaveThreshold').on('click', function() {
+        var val = $('#inputMinPercent').val();
+        var activeAreas = [];
+        $('.active-area-checkbox:checked').each(function() {
+            activeAreas.push($(this).val());
+        });
+        var btn = $(this);
+        btn.prop('disabled', true);
+        $.post('{{ route("admin.rack_stock.threshold") }}', {
+            _token: '{{ csrf_token() }}',
+            min_percent: val,
+            active_areas: activeAreas
+        }, function(res) {
+            btn.prop('disabled', false);
+            alert(res.message);
+        }).fail(function() {
+            btn.prop('disabled', false);
+            alert('Gagal menyimpan batas persentase.');
+        });
     });
 
     $('#btnSyncLabel').on('click', function() {
