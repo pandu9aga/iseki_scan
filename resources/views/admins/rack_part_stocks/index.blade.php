@@ -15,9 +15,10 @@
                 @endforeach
             </div>
             <div class="d-flex align-items-center mr-2">
-                <label for="inputMinPercent" class="small mb-0 mr-1 font-weight-bold">Batas Auto Req (%):</label>
-                <input type="number" id="inputMinPercent" class="form-control form-control-sm text-center" style="width: 65px;" min="1" max="100" value="{{ $minPercent ?? 30 }}">
-                <button type="button" class="btn btn-dark btn-sm ml-1" id="btnSaveThreshold" title="Simpan Batas Persentase">
+                <button type="button" class="btn btn-outline-dark btn-sm mr-1" data-toggle="modal" data-target="#thresholdRulesModal">
+                    <i class="fas fa-sliders-h mr-1"></i> Atur Batas (%)
+                </button>
+                <button type="button" class="btn btn-dark btn-sm" id="btnSaveThreshold" title="Simpan Pengaturan Area & Batas">
                     <i class="fas fa-save"></i>
                 </button>
             </div>
@@ -76,6 +77,56 @@
                         </tr>
                     </thead>
                 </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Atur Batas Auto Req Dinamis -->
+<div class="modal fade" id="thresholdRulesModal" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <h6 class="modal-title font-weight-bold"><i class="fas fa-sliders-h mr-1"></i> Pengaturan Batas Auto Request (%)</h6>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group mb-3">
+                    <label for="inputMinPercent" class="small font-weight-bold">Persentase Default (%) <small class="text-muted">(dipakai jika tidak ada rule yang cocok)</small></label>
+                    <input type="number" id="inputMinPercent" class="form-control form-control-sm" min="1" max="100" value="{{ $minPercent ?? 30 }}">
+                </div>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small font-weight-bold">Aturan per Range Max Capacity (Max Qty):</span>
+                    <button type="button" class="btn btn-primary btn-xs" id="btnAddThresholdRule">
+                        <i class="fas fa-plus"></i> Tambah Rule
+                    </button>
+                </div>
+                <table class="table table-bordered table-sm mb-0" style="font-size: 12px;">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Min Max Qty</th>
+                            <th>Max Max Qty <small>(kosong = &infin;)</small></th>
+                            <th>Batas (%)</th>
+                            <th class="text-center" style="width: 40px;">#</th>
+                        </tr>
+                    </thead>
+                    <tbody id="thresholdRulesBody">
+                        @foreach($thresholdRules ?? [] as $rule)
+                            <tr>
+                                <td><input type="number" class="form-control form-control-sm rule-min" min="0" value="{{ $rule['min_qty'] ?? 0 }}"></td>
+                                <td><input type="number" class="form-control form-control-sm rule-max" min="0" value="{{ $rule['max_qty'] ?? '' }}" placeholder="∞"></td>
+                                <td><input type="number" class="form-control form-control-sm rule-percent" min="1" max="100" value="{{ $rule['percent'] ?? 30 }}"></td>
+                                <td class="text-center"><button type="button" class="btn btn-danger btn-xs btn-remove-rule">&times;</button></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer py-2">
+                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Tutup</button>
+                <button type="button" class="btn btn-dark btn-sm" id="btnSaveThresholdModal"><i class="fas fa-save mr-1"></i> Simpan Pengaturan</button>
             </div>
         </div>
     </div>
@@ -189,25 +240,58 @@ $(document).ready(function() {
         rackStockTable.ajax.reload();
     });
 
-    $('#btnSaveThreshold').on('click', function() {
+    $('#btnAddThresholdRule').on('click', function() {
+        $('#thresholdRulesBody').append(
+            '<tr>' +
+            '<td><input type="number" class="form-control form-control-sm rule-min" min="0" value="0"></td>' +
+            '<td><input type="number" class="form-control form-control-sm rule-max" min="0" placeholder="∞"></td>' +
+            '<td><input type="number" class="form-control form-control-sm rule-percent" min="1" max="100" value="30"></td>' +
+            '<td class="text-center"><button type="button" class="btn btn-danger btn-xs btn-remove-rule">&times;</button></td>' +
+            '</tr>'
+        );
+    });
+
+    $(document).on('click', '.btn-remove-rule', function() {
+        $(this).closest('tr').remove();
+    });
+
+    function saveThresholdSettings(btn) {
         var val = $('#inputMinPercent').val();
         var activeAreas = [];
         $('.active-area-checkbox:checked').each(function() {
             activeAreas.push($(this).val());
         });
-        var btn = $(this);
+        var rules = [];
+        $('#thresholdRulesBody tr').each(function() {
+            var minQ = $(this).find('.rule-min').val();
+            var maxQ = $(this).find('.rule-max').val();
+            var pct = $(this).find('.rule-percent').val();
+            if (minQ !== '' && pct !== '') {
+                rules.push({
+                    min_qty: parseInt(minQ, 10),
+                    max_qty: maxQ !== '' ? parseInt(maxQ, 10) : null,
+                    percent: parseInt(pct, 10)
+                });
+            }
+        });
         btn.prop('disabled', true);
         $.post('{{ route("admin.rack_stock.threshold") }}', {
             _token: '{{ csrf_token() }}',
             min_percent: val,
-            active_areas: activeAreas
+            active_areas: activeAreas,
+            threshold_rules: rules
         }, function(res) {
             btn.prop('disabled', false);
+            $('#thresholdRulesModal').modal('hide');
             alert(res.message);
         }).fail(function() {
             btn.prop('disabled', false);
-            alert('Gagal menyimpan batas persentase.');
+            alert('Gagal menyimpan pengaturan.');
         });
+    }
+
+    $('#btnSaveThreshold, #btnSaveThresholdModal').on('click', function() {
+        saveThresholdSettings($(this));
     });
 
     $('#btnSyncLabel').on('click', function() {

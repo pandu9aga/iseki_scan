@@ -17,6 +17,7 @@ class RackPartStockController extends Controller
     {
         $minPercent = 30;
         $activeAreas = [];
+        $thresholdRules = [];
         try {
             $row = \Illuminate\Support\Facades\DB::table('app_settings')->where('key', 'rack_stock_min_percent')->first();
             if ($row) {
@@ -29,11 +30,18 @@ class RackPartStockController extends Controller
                     $activeAreas = $decoded;
                 }
             }
+            $rulesRow = \Illuminate\Support\Facades\DB::table('app_settings')->where('key', 'rack_stock_threshold_rules')->first();
+            if ($rulesRow) {
+                $decodedRules = json_decode($rulesRow->value, true);
+                if (is_array($decodedRules)) {
+                    $thresholdRules = $decodedRules;
+                }
+            }
         } catch (\Throwable $e) {
             // fallback defaults
         }
 
-        return view('admins.rack_part_stocks.index', compact('minPercent', 'activeAreas'));
+        return view('admins.rack_part_stocks.index', compact('minPercent', 'activeAreas', 'thresholdRules'));
     }
 
     public function updateThreshold(Request $request)
@@ -42,6 +50,10 @@ class RackPartStockController extends Controller
             'min_percent' => 'required|integer|min:1|max:100',
             'active_areas' => 'nullable|array',
             'active_areas.*' => 'string',
+            'threshold_rules' => 'nullable|array',
+            'threshold_rules.*.min_qty' => 'required|integer|min:0',
+            'threshold_rules.*.max_qty' => 'nullable|integer|min:0',
+            'threshold_rules.*.percent' => 'required|integer|min:1|max:100',
         ]);
 
         \Illuminate\Support\Facades\DB::table('app_settings')->updateOrInsert(
@@ -55,9 +67,22 @@ class RackPartStockController extends Controller
             ['value' => json_encode($activeAreas), 'updated_at' => now()]
         );
 
+        $rules = [];
+        foreach ($validated['threshold_rules'] ?? [] as $r) {
+            $rules[] = [
+                'min_qty' => (int) $r['min_qty'],
+                'max_qty' => (isset($r['max_qty']) && $r['max_qty'] !== '' && $r['max_qty'] !== null) ? (int) $r['max_qty'] : null,
+                'percent' => (int) $r['percent'],
+            ];
+        }
+        \Illuminate\Support\Facades\DB::table('app_settings')->updateOrInsert(
+            ['key' => 'rack_stock_threshold_rules'],
+            ['value' => json_encode($rules), 'updated_at' => now()]
+        );
+
         return response()->json([
             'success' => true,
-            'message' => 'Pengaturan Auto Request berhasil disimpan (' . $validated['min_percent'] . '%, Area: ' . (empty($activeAreas) ? 'Tidak ada' : implode(', ', $activeAreas)) . ').',
+            'message' => 'Pengaturan Auto Request berhasil disimpan (Default: ' . $validated['min_percent'] . '%, Rules: ' . count($rules) . ', Area: ' . (empty($activeAreas) ? 'Tidak ada' : implode(', ', $activeAreas)) . ').',
         ]);
     }
 

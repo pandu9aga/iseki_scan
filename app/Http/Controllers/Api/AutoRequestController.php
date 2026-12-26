@@ -31,6 +31,7 @@ class AutoRequestController extends Controller
 
         $minPercent = 30;
         $activeAreas = [];
+        $thresholdRules = [];
         try {
             $setting = DB::table('app_settings')->where('key', 'rack_stock_min_percent')->first();
             if ($setting) {
@@ -41,6 +42,13 @@ class AutoRequestController extends Controller
                 $decoded = json_decode($areaSetting->value, true);
                 if (is_array($decoded)) {
                     $activeAreas = array_map('strtoupper', $decoded);
+                }
+            }
+            $rulesSetting = DB::table('app_settings')->where('key', 'rack_stock_threshold_rules')->first();
+            if ($rulesSetting) {
+                $decodedRules = json_decode($rulesSetting->value, true);
+                if (is_array($decodedRules)) {
+                    $thresholdRules = $decodedRules;
                 }
             }
         } catch (\Throwable $e) {
@@ -93,8 +101,18 @@ class AutoRequestController extends Controller
                 continue;
             }
 
+            $applicablePercent = $minPercent;
+            foreach ($thresholdRules as $rule) {
+                $rMin = (int) ($rule['min_qty'] ?? 0);
+                $rMax = isset($rule['max_qty']) && $rule['max_qty'] !== null ? (int) $rule['max_qty'] : null;
+                if ($stock->max_qty >= $rMin && ($rMax === null || $stock->max_qty <= $rMax)) {
+                    $applicablePercent = (int) ($rule['percent'] ?? $minPercent);
+                    break;
+                }
+            }
+
             $percentRemaining = ($newQty / $stock->max_qty) * 100;
-            if ($percentRemaining > $minPercent) {
+            if ($percentRemaining > $applicablePercent) {
                 continue;
             }
 
