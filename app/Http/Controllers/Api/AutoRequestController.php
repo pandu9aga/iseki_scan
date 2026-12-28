@@ -26,8 +26,38 @@ class AutoRequestController extends Controller
             ], 422);
         }
 
+        // Normalisasi tipe traktor SXG324 / SXG327 agar cocok dengan kode di picking_lists
+        $upperTractor = strtoupper($typeTractor);
+        if (str_starts_with($upperTractor, 'SXG324') || str_starts_with($upperTractor, 'SXG327')) {
+            $prefix = substr($upperTractor, 0, 6);
+            $suffix = substr($upperTractor, 6);
+            if (str_contains($suffix, 'K')) {
+                $typeTractor = $prefix . 'KRE42S';
+            } elseif (str_contains($suffix, 'G')) {
+                $typeTractor = $prefix . 'GE42S';
+            } else {
+                $typeTractor = $prefix . 'E42S';
+            }
+        }
+
         $areas = is_array($areasInput) ? $areasInput : [$areasInput];
-        $areas = array_values(array_filter(array_map(fn ($a) => strtolower(trim((string) $a)), $areas)));
+        $knownAreas = ['sub_assy', 'main_line', 'inspeksi', 'mowcol', 'transmisi', 'front_axle', 'sub_engine'];
+        $normalizedAreas = [];
+        foreach ($areas as $a) {
+            $lower = strtolower(trim((string) $a));
+            if ($lower === '') {
+                continue;
+            }
+            $matched = $lower;
+            foreach ($knownAreas as $ka) {
+                if (str_contains($lower, $ka)) {
+                    $matched = $ka;
+                    break;
+                }
+            }
+            $normalizedAreas[$matched] = true;
+        }
+        $areas = array_keys($normalizedAreas);
 
         $minPercent = 30;
         $activeAreas = [];
@@ -69,8 +99,8 @@ class AutoRequestController extends Controller
             ]);
         }
 
-        $systemMember = Member::where('Name_Member', 'system')->first();
-        $idSystem = $systemMember ? $systemMember->Id_Member : 35;
+        $pronesMember = Member::where('Name_Member', 'prones2')->first();
+        $idPrones = $pronesMember ? $pronesMember->Id_Member : 1;
 
         $now = Carbon::now();
         $nowDate = $now->format('Y-m-d');
@@ -79,6 +109,9 @@ class AutoRequestController extends Controller
         $reducedCount = 0;
         $requestedCount = 0;
         $skippedCount = 0;
+        $reducedDetails = [];
+        $requestedDetails = [];
+        $skippedDetails = [];
 
         foreach ($pickingItems as $item) {
             if (! in_array(strtoupper((string) $item->location), $activeAreas, true)) {
@@ -96,6 +129,7 @@ class AutoRequestController extends Controller
             $newQty = max(0, (int) $stock->current_qty - (int) $item->qty_pick);
             $stock->update(['current_qty' => $newQty]);
             $reducedCount++;
+            $reducedDetails[] = $item->code_rack . ' (-' . (int) $item->qty_pick . ', sisa: ' . $newQty . ')';
 
             if ($stock->max_qty <= 0) {
                 continue;
@@ -118,7 +152,7 @@ class AutoRequestController extends Controller
 
             if ($stock->qty_per_pack > 0) {
                 $needed = max(0, (int) $stock->max_qty - $newQty);
-                $packCount = (int) round($needed / (int) $stock->qty_per_pack);
+                $packCount = (int) floor($needed / (int) $stock->qty_per_pack);
                 if ($packCount < 1) {
                     $packCount = 1;
                 }
@@ -152,6 +186,7 @@ class AutoRequestController extends Controller
                     'id_request' => $existingRequest->Id_Request,
                 ]);
                 $skippedCount++;
+                $skippedDetails[] = $item->code_rack . ' (' . $existingRequest->Status_Request . ')';
                 continue;
             }
 
@@ -160,7 +195,7 @@ class AutoRequestController extends Controller
                 'Time_Request' => $nowTime,
                 'Code_Item_Rack' => $stock->item_code ?? $item->item_code ?? '-',
                 'Code_Rack' => $item->code_rack,
-                'Id_User' => $idSystem,
+                'Id_User' => $idPrones,
                 'Status_Request' => 'Waiting',
                 'Sum_Request' => $sumRequest,
                 'Area_Request' => $item->area,
@@ -184,6 +219,7 @@ class AutoRequestController extends Controller
                 'id_request' => $newReq->Id_Request,
             ]);
             $requestedCount++;
+            $requestedDetails[] = $item->code_rack . ' (Req: ' . $sumRequest . ')';
         }
 
         return response()->json([
@@ -192,6 +228,11 @@ class AutoRequestController extends Controller
             'reduced' => $reducedCount,
             'requested' => $requestedCount,
             'skipped' => $skippedCount,
+            'details' => [
+                'reduced' => $reducedDetails,
+                'requested' => $requestedDetails,
+                'skipped' => $skippedDetails,
+            ],
         ]);
     }
 }
