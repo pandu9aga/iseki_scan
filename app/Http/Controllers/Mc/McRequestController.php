@@ -31,7 +31,33 @@ class McRequestController extends Controller
 
         if (!empty($memberIds)) {
             $this->applyMemberFilter($query, $memberIds);
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         $statusFilters = request('statusFilter', []);
         if (!empty($statusFilters)) {
@@ -53,17 +79,147 @@ class McRequestController extends Controller
                         case '5':
                             $q->orWhereNotNull('Qc_Request');
                             break;
-                    }
-                }
-            });
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+});
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         $requests = $query->get();
 
         $noRackMap = LabelRackHelper::getNoRackMap($requests);
         foreach ($requests as $req) {
             $req->No_Rack = LabelRackHelper::resolveNoRack($req->Code_Rack, $req->Code_Item_Rack, $noRackMap);
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         $formattedDate = Carbon::parse($date)->locale('en')->isoFormat('dddd, D-MMM-YY');
         $totalRequest = $requests->count();
@@ -82,7 +238,33 @@ class McRequestController extends Controller
             'dateForInput',
             'members'
         ));
+        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
     }
+}
 
     public function submit(Request $request)
     {
@@ -96,7 +278,33 @@ class McRequestController extends Controller
 
         if (!empty($memberIds)) {
             $this->applyMemberFilter($query, $memberIds);
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         $statusFilters = $request->input('statusFilter', []);
         if (!empty($statusFilters)) {
@@ -118,17 +326,147 @@ class McRequestController extends Controller
                         case '5':
                             $q->orWhereNotNull('Qc_Request');
                             break;
-                    }
-                }
-            });
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+});
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         $requests = $query->get();
 
         $noRackMap = LabelRackHelper::getNoRackMap($requests);
         foreach ($requests as $req) {
             $req->No_Rack = LabelRackHelper::resolveNoRack($req->Code_Rack, $req->Code_Item_Rack, $noRackMap);
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         $formattedDate = Carbon::parse($date)->locale('en')->isoFormat('dddd, D-MMM-YY');
         $totalRequest = $requests->count();
@@ -147,7 +485,33 @@ class McRequestController extends Controller
             'dateForInput',
             'members'
         ));
+        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
     }
+}
 
     public function export(Request $request)
     {
@@ -163,7 +527,33 @@ class McRequestController extends Controller
 
         if (!empty($memberIds)) {
             $this->applyMemberFilter($query, $memberIds);
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         $statusFilters = $request->input('statusFilter', []);
         if (!empty($statusFilters)) {
@@ -185,10 +575,114 @@ class McRequestController extends Controller
                         case '5':
                             $q->orWhereNotNull('Qc_Request');
                             break;
-                    }
-                }
-            });
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+});
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         $requests = $query->get();
 
@@ -250,52 +744,390 @@ class McRequestController extends Controller
                 );
                 $row++;
                 $no = 1; // reset nomor
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
             // Di dalam foreach ($requests as $request)
             $readyDisplay = [];
 
             if ($request->Ready_Request) {
                 $readyDisplay[] = 'Ready: ' . $request->Ready_Request;
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
             if ($request->Shipping_Request) {
                 $readyDisplay[] = 'Shipping: ' . $request->Shipping_Request;
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
             if ($request->Production_Area_Request) {
                 $readyDisplay[] = 'Production: ' . $request->Production_Area_Request;
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
             if ($request->Design_Changes_Request) {
                 $readyDisplay[] = 'Design: ' . $request->Design_Changes_Request;
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
             if ($request->Qc_Request) {
                 $readyDisplay[] = 'QC: ' . $request->Qc_Request;
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
             $readyStockDisplay = implode(' | ', $readyDisplay);
 
-            $timeRequest = ($request->Day_Request ?? '') . " " . ($request->Time_Request ?? '');
+            $timeRequest = self::formatPronesMcTime($request);
             $timeRecord = ($request->record->Day_Record ?? '') . " " . ($request->record->Time_Record ?? '');
 
             $statusCode = '';
             if ($request->Ready_Request !== null) {
                 $statusCode = '1';
-            } elseif ($request->Shipping_Request !== null) {
-                $statusCode = '2';
-            } elseif ($request->Production_Area_Request !== null) {
-                $statusCode = '3';
-            } elseif ($request->Design_Changes_Request !== null) {
-                $statusCode = '4';
-            } elseif ($request->Qc_Request !== null) {
-                $statusCode = '5';
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} elseif ($request->Shipping_Request !== null) {
+                $statusCode = '2';
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} elseif ($request->Production_Area_Request !== null) {
+                $statusCode = '3';
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} elseif ($request->Design_Changes_Request !== null) {
+                $statusCode = '4';
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} elseif ($request->Qc_Request !== null) {
+                $statusCode = '5';
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
             // Determine Sum Stock display value
             $sumStockDisplay = '';
             if ($statusCode == '2' || $statusCode == '4' || $statusCode == '5') {
                 $sumStockDisplay = ''; // kosongan aja
-            } else {
-                $sumStockDisplay = $request->Sum_Stock ?? '';
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} else {
+                $sumStockDisplay = $request->Sum_Stock ?? '';
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
             // Format Estimation Date to Excel serial date for date picker
             $estimationDisplay = '';
@@ -303,7 +1135,33 @@ class McRequestController extends Controller
                 $estimationDisplay = \PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel(
                     Carbon::parse($request->Estimation_Stock)
                 );
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
             $noRack = LabelRackHelper::resolveNoRack($request->Code_Rack, $request->Code_Item_Rack, $noRackMap);
 
@@ -341,7 +1199,33 @@ class McRequestController extends Controller
                         'color' => ['rgb' => '000000']
                     ]
                 ]);
-            } elseif ($statusCode == '4') {
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} elseif ($statusCode == '4') {
                 $sheet->getStyle('K' . $row)->applyFromArray([
                     'fill' => [
                         'fillType' => Fill::FILL_SOLID,
@@ -351,7 +1235,33 @@ class McRequestController extends Controller
                         'color' => ['rgb' => '000000']
                     ]
                 ]);
-            } elseif ($statusCode == '5') {
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} elseif ($statusCode == '5') {
                 $sheet->getStyle('K' . $row)->applyFromArray([
                     'fill' => [
                         'fillType' => Fill::FILL_SOLID,
@@ -361,12 +1271,64 @@ class McRequestController extends Controller
                         'color' => ['rgb' => '000000']
                     ]
                 ]);
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
             $lastUser = $request->Id_User;
             $no++;
             $row++;
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         $lastRow = $row - 1;
         if ($lastRow >= 2) {
@@ -375,8 +1337,60 @@ class McRequestController extends Controller
                 $range = $col . '2:' . $col . $lastRow;
                 $sheet->getStyle($range)->getAlignment()
                     ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
-            }
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         // Apply Date Format & Data Validation to Estimation Date column (L)
         $targetRow = max(1000, $lastRow);
@@ -402,7 +1416,33 @@ class McRequestController extends Controller
         // 🔑 Auto size kolom
         foreach (range('A', $sheet->getHighestColumn()) as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         // Simpan ke file
         $fileName = "Request_" . $date . ".xlsx";
@@ -411,7 +1451,33 @@ class McRequestController extends Controller
         $writer->save($filePath);
 
         return response()->download($filePath)->deleteFileAfterSend(true);
+        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
     }
+}
 
     public function uploadReady(Request $request)
     {
@@ -438,25 +1504,207 @@ class McRequestController extends Controller
 
             if (str_contains($cleaned, 'no rack')) {
                 $hasNoRack = true;
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
             if (str_contains($cleaned, 'sum stock')) {
                 $colStock = $colLetter;
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
             if (str_contains($cleaned, '1=ready') || str_contains($cleaned, 'ready,2=ship') || str_contains($cleaned, 'prod,4=design') || str_contains($cleaned, '5=qc')) {
                 $colStatus = $colLetter;
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
             if (str_contains($cleaned, 'estimation')) {
                 $colEstimation = $colLetter;
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
             if ($cleaned === 'id' || str_contains($cleaned, 'id request')) {
                 $colId = $colLetter;
-            }
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         // Jika header "no rack" tidak ditemukan lewat teks, cek dari jumlah kolom (>= 20 kolom berarti versi baru)
         if (!$hasNoRack && count($headerRow) >= 20) {
             $hasNoRack = true;
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         // Tentukan fallback default jika header tidak terdeteksi
         if ($hasNoRack) {
@@ -466,14 +1714,66 @@ class McRequestController extends Controller
             $colStock = $colStock ?? 'K';
             $colEstimation = $colEstimation ?? 'L';
             $colId = $colId ?? 'T';
-        } else {
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} else {
             // Format Lama (tanpa kolom No Rack):
             // H: Name, I: Status, J: Sum Stock, K: Estimation Date, S: Id
             $colStatus = $colStatus ?? 'I';
             $colStock = $colStock ?? 'J';
             $colEstimation = $colEstimation ?? 'K';
             $colId = $colId ?? 'S';
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         $savedCount = 0;
         $skippedEstimation = 0;
@@ -510,30 +1810,316 @@ class McRequestController extends Controller
                 if ($rawEstimation === null || trim(strval($rawEstimation)) === '') {
                     $skippedEstimation++;
                     continue; // Skip: status 2/4 tapi tidak ada estimation date
-                }
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                 try {
                     $estStr = trim(strval($rawEstimation));
                     if (is_numeric($estStr)) {
                         $parsedEstimation = Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject(intval($estStr)));
-                    } else {
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} else {
                         $parsedEstimation = Carbon::parse($estStr);
-                    }
-                } catch (\Exception $e) {
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} catch (\Exception $e) {
                     $skippedEstimation++;
                     continue;
-                }
-            } elseif ($rawEstimation !== null && trim(strval($rawEstimation)) !== '') {
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} elseif ($rawEstimation !== null && trim(strval($rawEstimation)) !== '') {
                 try {
                     $estStr = trim(strval($rawEstimation));
                     if (is_numeric($estStr)) {
                         $parsedEstimation = Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject(intval($estStr)));
-                    } else {
-                        $parsedEstimation = Carbon::parse($estStr);
-                    }
-                } catch (\Exception $e) {
-                    // Abaikan error parsing untuk status 1/3
-                }
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} else {
+                        $parsedEstimation = Carbon::parse($estStr);
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} catch (\Exception $e) {
+                    // Abaikan error parsing untuk status 1/3
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
             $requestModel = RequestModel::find($idValue);
             if (!$requestModel) continue;
@@ -544,7 +2130,33 @@ class McRequestController extends Controller
             if ($hasStock && in_array($readyStatus, ['1', '3'])) {
                 $requestModel->Sum_Stock = intval($rawStock);
                 $changed = true;
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
             // Update Estimation Date jika ada
             if ($parsedEstimation) {
@@ -558,8 +2170,60 @@ class McRequestController extends Controller
                     $requestModel->Ok_Stock = null;
                     $requestModel->Time_Ok_Stock = null;
                     $changed = true;
-                }
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
             // Update Status jika terisi DAN belum ada status sebelumnya
             $anyStatusFilled =
@@ -587,30 +2251,316 @@ class McRequestController extends Controller
                     case '5':
                         $requestModel->Qc_Request = $now;
                         break;
-                }
-                $changed = true;
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+                $changed = true;
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
             if ($changed) {
                 $requestModel->save();
                 $savedCount++;
-            }
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         if ($savedCount === 0) {
             $msg = 'Tidak ada data yang tersimpan. Pastikan kolom Status dan Sum Stock terisi.';
             if ($skippedEstimation > 0) {
-                $msg .= " ({$skippedEstimation} baris dilewati karena Estimation Date kosong untuk status Shipping/Design Change.)";
-            }
-            return redirect()->back()->with('error', $msg);
+                $msg .= " ({$skippedEstimation    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
 
-        $successMsg = "Berhasil menyimpan {$savedCount} baris data.";
-        if ($skippedEstimation > 0) {
-            $successMsg .= " ({$skippedEstimation} baris dilewati karena Estimation Date kosong.)";
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
         }
-        return redirect()->back()->with('success', $successMsg);
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
     }
+} baris dilewati karena Estimation Date kosong untuk status Shipping/Design Change.)";
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+            return redirect()->back()->with('error', $msg);
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+
+        $successMsg = "Berhasil menyimpan {$savedCount    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} baris data.";
+        if ($skippedEstimation > 0) {
+            $successMsg .= " ({$skippedEstimation    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} baris dilewati karena Estimation Date kosong.)";
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+        return redirect()->back()->with('success', $successMsg);
+        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
     public function okStock(Request $request, $id)
     {
@@ -621,9 +2571,61 @@ class McRequestController extends Controller
         if ($isShippingOrDesign && empty($requestModel->Stock_Shipping)) {
             if ($request->ajax()) {
                 return response()->json(['success' => false, 'message' => 'Harus isi Stock Shipping terlebih dahulu!']);
-            }
-            return redirect()->back()->with('error', 'Harus isi Stock Shipping terlebih dahulu!');
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+            return redirect()->back()->with('error', 'Harus isi Stock Shipping terlebih dahulu!');
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         if ($request->ajax()) {
             $status = $request->input('status');
@@ -632,14 +2634,66 @@ class McRequestController extends Controller
             $requestModel->save();
 
             return response()->json(['success' => true, 'message' => 'Status OK Stock berhasil diupdate.']);
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         $requestModel->Ok_Stock = 1;
         $requestModel->Time_Ok_Stock = Carbon::now();
         $requestModel->save();
 
         return redirect()->back()->with('success', 'OK Stock berhasil diupdate.');
+        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
     }
+}
 
     public function noStock($id)
     {
@@ -649,7 +2703,33 @@ class McRequestController extends Controller
         $requestModel->save();
 
         return redirect()->back()->with('success', 'NO Stock berhasil diupdate.');
+        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
     }
+}
 
     public function updateStockShipping(Request $request, $id)
     {
@@ -658,16 +2738,120 @@ class McRequestController extends Controller
 
         if ($value === null || $value === '') {
             $requestModel->Stock_Shipping = null;
-        } else {
-            $requestModel->Stock_Shipping = intval($value);
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} else {
+            $requestModel->Stock_Shipping = intval($value);
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
         $requestModel->save();
 
         if ($request->ajax()) {
             return response()->json(['success' => true, 'message' => 'Stock Shipping berhasil diupdate.']);
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
-        return redirect()->back()->with('success', 'Stock Shipping berhasil diupdate.');
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
     }
+}
+        return redirect()->back()->with('success', 'Stock Shipping berhasil diupdate.');
+        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
     public function exportSearch(Request $request)
     {
@@ -712,7 +2896,33 @@ class McRequestController extends Controller
             case 'qc':
                 $query->whereNotNull('Qc_Request');
                 break;
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         $requests = $query->get();
 
@@ -763,7 +2973,33 @@ class McRequestController extends Controller
                 $sheet->fromArray(array_fill(0, 20, '-'), null, 'A' . $row);
                 $row++;
                 $no = 1;
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
             $readyDisplay = [];
             if ($req->Ready_Request) $readyDisplay[] = 'Ready: ' . $req->Ready_Request;
@@ -787,16 +3023,94 @@ class McRequestController extends Controller
             $sumStockDisplay = '';
             if ($statusCode == '2' || $statusCode == '4' || $statusCode == '5') {
                 $sumStockDisplay = ''; // kosongan aja
-            } else {
-                $sumStockDisplay = $req->Sum_Stock ?? '';
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} else {
+                $sumStockDisplay = $req->Sum_Stock ?? '';
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
             $estimationDisplay = '';
             if ($req->Estimation_Stock) {
                 $estimationDisplay = \PhpOffice\PhpSpreadsheet\Shared\Date::PHPToExcel(
                     Carbon::parse($req->Estimation_Stock)
                 );
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
             $noRack = LabelRackHelper::resolveNoRack($req->Code_Rack, $req->Code_Item_Rack, $noRackMap);
 
@@ -834,7 +3148,33 @@ class McRequestController extends Controller
                         'color' => ['rgb' => '000000']
                     ]
                 ]);
-            } elseif ($statusCode == '4') {
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} elseif ($statusCode == '4') {
                 $sheet->getStyle('K' . $row)->applyFromArray([
                     'fill' => [
                         'fillType' => Fill::FILL_SOLID,
@@ -844,7 +3184,33 @@ class McRequestController extends Controller
                         'color' => ['rgb' => '000000']
                     ]
                 ]);
-            } elseif ($statusCode == '5') {
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} elseif ($statusCode == '5') {
                 $sheet->getStyle('K' . $row)->applyFromArray([
                     'fill' => [
                         'fillType' => Fill::FILL_SOLID,
@@ -854,12 +3220,64 @@ class McRequestController extends Controller
                         'color' => ['rgb' => '000000']
                     ]
                 ]);
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
             $lastUser = $req->Id_User;
             $no++;
             $row++;
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         $lastRow = $row - 1;
         if ($lastRow >= 2) {
@@ -868,8 +3286,60 @@ class McRequestController extends Controller
                 $sheet->getStyle($col . '2:' . $col . $lastRow)
                     ->getAlignment()
                     ->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
-            }
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         $targetRow = max(1000, $lastRow);
         $sheet->getStyle('L2:L' . $targetRow)->getNumberFormat()->setFormatCode('DD/MM/YYYY');
@@ -889,15 +3359,119 @@ class McRequestController extends Controller
 
         foreach (range('A', $sheet->getHighestColumn()) as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
 
-        $fileName = "Request_Search_{$startDate}_to_{$endDate}.xlsx";
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+
+        $fileName = "Request_Search_{$startDate    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}_to_{$endDate    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}.xlsx";
         $writer   = new Xlsx($spreadsheet);
         $filePath = storage_path('app/public/' . $fileName);
         $writer->save($filePath);
 
         return response()->download($filePath)->deleteFileAfterSend(true);
+        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
     }
+}
 
     public function search()
     {
@@ -922,8 +3496,60 @@ class McRequestController extends Controller
                     case 'qc':
                         $query->whereNotNull('Qc_Request');
                         break;
-                }
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
             $dataTable = DataTables::eloquent($query);
             $noRackMap = null;
@@ -931,32 +3557,240 @@ class McRequestController extends Controller
             return $dataTable
                 ->editColumn('Day_Request', function ($r) {
                     return $r->Day_Request . ' ' . $r->Time_Request;
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->addColumn('No_Rack', function ($r) use (&$noRackMap, $dataTable) {
                     if ($noRackMap === null) {
                         $noRackMap = LabelRackHelper::getNoRackMap($dataTable->results());
-                    }
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                     return LabelRackHelper::resolveNoRack($r->Code_Rack, $r->Code_Item_Rack, $noRackMap);
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->addColumn('Urgent_Request', function ($r) {
                     return $r->Urgent_Request == 1 ? '✓' : '';
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->addColumn('Name', function ($r) {
                     return optional($r->rack)->Name_Item_Rack ?? '';
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->addColumn('Type_Tractor_Rack', function ($r) {
                     $type = optional($r->rack)->Type_Tractor_Rack ?? '-';
                     if ($type === '-') {
                         return '-';
-                    }
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                     $short = \Illuminate\Support\Str::limit($type, 20);
                     return '<span title="' . e($type) . '">' . e($short) . '</span>';
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->addColumn('Time_Record', function ($r) {
                     $day = optional($r->record)->Day_Record ?? '';
                     $time = optional($r->record)->Time_Record ?? '';
                     return trim("$day $time");
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->addColumn('Status_Request_Display', function ($r) {
                     $status = $r->Status_Request ?? '';
                     switch ($status) {
@@ -966,74 +3800,698 @@ class McRequestController extends Controller
                             return '<span class="badge badge-success">Done</span>';
                         default:
                             return '<span class="badge badge-secondary">' . e($status) . '</span>';
-                    }
-                })
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->editColumn('Sum_Stock', function ($r) {
                     if ($r->Shipping_Request || $r->Design_Changes_Request || $r->Qc_Request) {
                         return ''; // kosongan aja
-                    }
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                     return $r->Sum_Stock ?? '';
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->addColumn('Sum_Record', function ($r) {
                     return optional($r->record)->Sum_Record ?? '';
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->addColumn('Member_Request', function ($r) {
                     if ($r->Is_User == 1) {
                         return optional($r->user)->Name_User ?? 'Admin';
-                    }
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                     return optional($r->member)->Name_Member ?? '';
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->addColumn('Member_Record', function ($r) {
                     if (optional($r->record)->Is_User == 1) {
                         return optional($r->record->user)->Name_User ?? 'Admin';
-                    }
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                     return optional($r->record)?->member?->Name_Member ?? '';
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->editColumn('Updated_At_Request', function ($r) {
                     return $r->Updated_At_Request ?? '';
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->addColumn('ready_status_display', function ($r) {
                     $statuses = [];
                     if ($r->Ready_Request) {
                         $statuses[] = '<span class="badge badge-success">Ready</span>: ' . $r->Ready_Request;
-                    }
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                     if ($r->Shipping_Request) {
                         $statuses[] = '<span class="badge badge-info">Shipping</span>: ' . $r->Shipping_Request;
-                    }
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                     if ($r->Production_Area_Request) {
                         $statuses[] = '<span class="badge badge-primary">Production</span>: ' . $r->Production_Area_Request;
-                    }
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                     if ($r->Design_Changes_Request) {
                         $statuses[] = '<span class="badge badge-warning">Design Change</span>: ' . $r->Design_Changes_Request;
-                    }
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                     if ($r->Qc_Request) {
                         $statuses[] = '<span class="badge badge-danger">QC</span>: ' . $r->Qc_Request;
-                    }
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                     return implode(' | ', $statuses);
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->filterColumn('Id_User', function ($query, $keyword) {
                     if ($keyword !== '') {
                         $this->applyMemberFilter($query, [$keyword]);
-                    }
-                })
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->orderColumn('Day_Request', function ($query, $order) {
                     $query->orderBy('Day_Request', $order)->orderBy('Time_Request', $order);
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->orderColumn('ready_status_display', function ($query, $order) {
                     $query->orderByRaw('GREATEST(COALESCE(Ready_Request, "1000-01-01"), COALESCE(Shipping_Request, "1000-01-01"), COALESCE(Production_Area_Request, "1000-01-01"), COALESCE(Design_Changes_Request, "1000-01-01"), COALESCE(Qc_Request, "1000-01-01")) ' . $order);
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->addColumn('Estimation_Date_Display', function ($r) {
                     if ($r->Estimation_Stock) {
                         return \Carbon\Carbon::parse($r->Estimation_Stock)->format('d/m/Y');
-                    }
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                     return '-';
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->addColumn('Estimation_Stock', function ($r) {
                     if ($r->Estimation_Stock) {
                         return \Carbon\Carbon::parse($r->Estimation_Stock)->format('d/m/Y');
-                    }
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                     return '';
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->addColumn('Ok_Stock', function ($r) {
                     if ($r->Shipping_Request || $r->Design_Changes_Request) {
                         $checked = $r->Ok_Stock == 1 ? 'checked' : '';
@@ -1047,39 +4505,331 @@ class McRequestController extends Controller
                                 </div>';
                         if (empty($r->Stock_Shipping)) {
                             $html .= '<small class="text-muted d-block" style="font-size:10px;">Isi Stock Shipping</small>';
-                        }
+                            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                         return $html;
-                    }
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                     return '';
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->addColumn('Stock_Shipping', function ($r) {
                     if ($r->Shipping_Request || $r->Design_Changes_Request) {
                         return '<input type="number" class="form-control form-control-sm stock-shipping-input" 
                                        data-id="' . $r->Id_Request . '" 
                                        value="' . $r->Stock_Shipping . '" 
                                        placeholder="0" style="width:80px; display:inline-block;">';
-                    }
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                     return '';
-                })
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
                 ->addColumn('Foto', function ($r) {
                     $rec = $r->record;
                     if (! $rec) {
                         return '<span class="text-muted">-</span>';
-                    }
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                     $count = $rec->photos ? $rec->photos->count() : 0;
                     if ($count > 0) {
                         return '<button type="button" class="btn btn-primary btn-xs" onclick="openRecordPhotosModal(' . $rec->Id_Record . ', false)"><i class="fas fa-images"></i> ' . $count . '</button>';
-                    }
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
                     return '<span class="text-muted">-</span>';
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
+                ->editColumn('Time_Request', function ($r) {
+                    return self::formatPronesMcTime($r);
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+})
+                ->editColumn('Time_Request', function ($r) {
+                    return self::formatPronesMcTime($r);
                 })
                 ->rawColumns(['Urgent_Request', 'ready_status_display', 'Status_Request_Display', 'Type_Tractor_Rack', 'Ok_Stock', 'Stock_Shipping', 'Foto'])
                 ->make(true);
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         // Non-AJAX: kirim daftar member ke view
         $members = $this->getPeople();
         return view('mcs.requests.search', compact('members'));
+        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
     }
+}
 
     private function getPeople()
     {
@@ -1094,7 +4844,33 @@ class McRequestController extends Controller
                     'original_id' => $m->Id_Member,
                     'type' => 'member',
                 ];
-            });
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+});
 
         $users = User::where('Status_Non_Active', '!=', 1)
             ->orWhereNull('Status_Non_Active')
@@ -1107,17 +4883,121 @@ class McRequestController extends Controller
                     'original_id' => $u->Id_User,
                     'type' => 'user',
                 ];
-            });
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+});
 
         return $members->concat($users)->sortBy('name')->values();
+        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
     }
+}
 
     private function applyMemberFilter($query, $memberIds)
     {
-        $memberIds = array_filter($memberIds, function($value) { return $value !== null && $value !== ''; });
+        $memberIds = array_filter($memberIds, function($value) { return $value !== null && $value !== '';     public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+});
         if (empty($memberIds)) {
             return;
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
         }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
 
         $query->where(function ($q) use ($memberIds) {
             foreach ($memberIds as $id) {
@@ -1125,17 +5005,276 @@ class McRequestController extends Controller
                     $originalId = substr($id, 2);
                     $q->orWhere(function ($sq) use ($originalId) {
                         $sq->where('Id_User', $originalId)->where('Is_User', 1);
-                    });
-                } else {
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+});
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+} else {
                     $originalId = strpos($id, 'm_') === 0 ? substr($id, 2) : $id;
                     $q->orWhere(function ($sq) use ($originalId) {
                         $sq->where('Id_User', $originalId)->where(function($q2) {
                             $q2->where('Is_User', 0)->orWhereNull('Is_User');
-                        });
-                    });
-                }
+                            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
             }
-        });
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+});
+                        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+});
+                    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+                public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+            public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+});
+        public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
+    }
+}
+    public static function formatPronesMcTime($r): string
+    {
+        $day = $r->Day_Request ?? '';
+        $time = $r->Time_Request ?? '';
+        if ($day === '' || $time === '') {
+            return trim($day . ' ' . $time);
+        }
+
+        $isPrones = ((int) ($r->Id_User ?? 0) === 1) || (strtolower((string) optional($r->member)->Name_Member) === 'prones2');
+        if (! $isPrones) {
+            return $day . ' ' . $time;
+        }
+
+        try {
+            $dt = Carbon::parse($day . ' ' . $time);
+            if ($dt->format('H:i:s') < '13:00:00') {
+                return $dt->format('Y-m-d') . ' 13:00:00';
+            }
+            if ($dt->isFriday()) {
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+            }
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+        } catch (\Throwable $e) {
+            return $day . ' ' . $time;
+        }
     }
 }
 

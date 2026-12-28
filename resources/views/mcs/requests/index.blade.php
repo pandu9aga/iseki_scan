@@ -180,7 +180,7 @@
                         @foreach ($requests as $s)
                         <tr>
                             <td>{{ $loop->iteration }}</td>
-                            <td>{{ $s->Day_Request }} {{ $s->Time_Request }}</td>
+                            <td>{{ \App\Http\Controllers\Mc\McRequestController::formatPronesMcTime($s) }}</td>
                             <td>{{ $s->Area_Request ?? '' }}</td>
                             <td>{{ $s->Code_Rack }}</td>
                             <td><span class="badge badge-light border text-dark font-weight-bold">{{ $s->No_Rack ?? '-' }}</span></td>
