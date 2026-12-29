@@ -24,7 +24,7 @@ class SubmissionController extends Controller
 
         $query = RequestModel::whereDate('Day_Request', $date)
             ->with('member', 'record', 'rack')
-            ->orderBy('Time_Request', 'desc');
+            ->orderBy('Time_Request', 'asc');
 
         if (!empty($memberIds)) {
             $query->whereIn('Id_User', $memberIds);
@@ -79,7 +79,7 @@ class SubmissionController extends Controller
 
         $query = RequestModel::whereDate('Day_Request', $date)
             ->with('member', 'record', 'rack')
-            ->orderBy('Time_Request', 'desc');
+            ->orderBy('Time_Request', 'asc');
 
         if (!empty($memberIds)) {
             $query->whereIn('Id_User', $memberIds);

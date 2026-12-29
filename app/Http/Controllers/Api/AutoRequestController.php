@@ -152,11 +152,15 @@ class AutoRequestController extends Controller
 
             if ($stock->qty_per_pack > 0) {
                 $needed = max(0, (int) $stock->max_qty - $newQty);
-                $packCount = (int) floor($needed / (int) $stock->qty_per_pack);
-                if ($packCount < 1) {
-                    $packCount = 1;
+                if ($stock->qty_per_pack > $stock->max_qty) {
+                    $sumRequest = max(1, $needed);
+                } else {
+                    $packCount = (int) floor($needed / (int) $stock->qty_per_pack);
+                    if ($packCount < 1) {
+                        $packCount = 1;
+                    }
+                    $sumRequest = $packCount * (int) $stock->qty_per_pack;
                 }
-                $sumRequest = $packCount * (int) $stock->qty_per_pack;
             } else {
                 $sumRequest = max(1, (int) round((int) $stock->max_qty * 0.5));
             }

@@ -24,7 +24,7 @@ class AdminRequestController extends Controller
 
         $query = RequestModel::whereDate('Day_Request', $date)
             ->with('member', 'record', 'rack')
-            ->orderBy('Time_Request', 'desc');
+            ->orderBy('Time_Request', 'asc');
 
         if (! empty($memberIds)) {
             $this->applyMemberFilter($query, $memberIds);
@@ -73,7 +73,7 @@ class AdminRequestController extends Controller
 
         $query = RequestModel::whereDate('Day_Request', $date)
             ->with('member', 'record', 'rack')
-            ->orderBy('Time_Request', 'desc');
+            ->orderBy('Time_Request', 'asc');
 
         if (! empty($memberIds)) {
             $this->applyMemberFilter($query, $memberIds);

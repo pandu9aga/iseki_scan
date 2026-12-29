@@ -861,6 +861,8 @@ class RecordController extends Controller
      */
     public function getPhotos($idRecord)
     {
+        $record = Record::find($idRecord);
+
         $photos = \App\Models\RecordPhoto::where('Id_Record', $idRecord)
             ->orderBy('Id_Record_Photo', 'desc')
             ->get()
@@ -872,8 +874,18 @@ class RecordController extends Controller
                 ];
             });
 
+        $prevId = \App\Models\RecordPhoto::where('Id_Record', '<', $idRecord)->max('Id_Record');
+        $nextId = \App\Models\RecordPhoto::where('Id_Record', '>', $idRecord)->min('Id_Record');
+
         return response()->json([
             'success' => true,
+            'record' => $record ? [
+                'code_rack' => $record->Code_Rack,
+                'sum_record' => $record->Sum_Record,
+                'time_record' => trim(($record->Day_Record ?? '') . ' ' . ($record->Time_Record ?? '')),
+            ] : null,
+            'prev_id' => $prevId,
+            'next_id' => $nextId,
             'photos' => $photos,
         ]);
     }

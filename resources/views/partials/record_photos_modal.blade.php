@@ -18,17 +18,25 @@
 
 <!-- Modal Show Record Photos -->
 <div class="modal fade" id="recordPhotosModal" tabindex="-1" role="dialog" aria-labelledby="recordPhotosModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="recordPhotosModalLabel">
-                    <i class="fas fa-images mr-1"></i> Foto Record #<span id="modalPhotoRecordId"></span>
-                </h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+    <div class="modal-dialog modal-xl" role="document" style="width: 100vw; max-width: 100vw; height: 100vh; margin: 0;">
+        <div class="modal-content" style="height: 100vh; border-radius: 0;">
+            <div class="modal-header bg-primary text-white py-2 d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
+                    <span id="modalPhotoRecordInfo" class="badge badge-light text-dark" style="font-size: 14px;"></span>
+                </div>
+                <div class="d-flex align-items-center" style="gap: 6px;">
+                    <button type="button" class="btn btn-light btn-sm" id="btnPrevPhotoRecord" title="Part Berfoto Sebelumnya">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button type="button" class="btn btn-light btn-sm" id="btnNextPhotoRecord" title="Part Berfoto Berikutnya">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <button type="button" class="close text-white ml-2" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
             </div>
-            <div class="modal-body">
+            <div class="modal-body p-3" style="flex: 1 1 auto; overflow-y: auto;">
                 <div id="recordPhotosLoading" class="text-center py-4">
                     <div class="spinner-border text-primary" role="status"></div>
                     <p class="mt-2 text-muted mb-0">Memuat foto...</p>
@@ -37,9 +45,9 @@
                     <i class="fas fa-image fa-3x text-muted mb-2"></i>
                     <p class="text-muted mb-0">Belum ada foto untuk record ini.</p>
                 </div>
-                <div id="recordPhotosGrid" class="row"></div>
+                <div id="recordPhotosGrid"></div>
             </div>
-            <div class="modal-footer">
+            <div class="modal-footer py-2">
                 <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Tutup</button>
             </div>
         </div>
@@ -81,33 +89,70 @@
 </div>
 
 <script>
+var currentPhotoCanDelete = false;
+var currentPrevRecordId = null;
+var currentNextRecordId = null;
+
+function collectDomPhotoRecordIds() {
+    var ids = [];
+    document.querySelectorAll('[onclick*="openRecordPhotosModal("]').forEach(function(el) {
+        var m = (el.getAttribute('onclick') || '').match(/openRecordPhotosModal\(\s*(\d+)/);
+        if (m) {
+            var id = parseInt(m[1], 10);
+            if (ids.indexOf(id) === -1) ids.push(id);
+        }
+    });
+    return ids;
+}
+
 function openRecordPhotosModal(idRecord, canDelete = false) {
+    currentPhotoCanDelete = canDelete;
     $('#modalPhotoRecordId').text(idRecord);
+    $('#modalPhotoRecordInfo').text('Memuat...');
     $('#recordPhotosGrid').empty();
     $('#recordPhotosEmpty').addClass('d-none');
     $('#recordPhotosLoading').removeClass('d-none');
     $('#recordPhotosModal').modal('show');
 
+    var domIds = collectDomPhotoRecordIds();
+    var idxInDom = domIds.indexOf(parseInt(idRecord, 10));
+
     $.get("{{ url('/record') }}/" + idRecord + "/photos", function(res) {
         $('#recordPhotosLoading').addClass('d-none');
+        if (res.record) {
+            $('#modalPhotoRecordInfo').text(
+                (res.record.code_rack || '-') + ' | Sum: ' + (res.record.sum_record ?? '-') + ' | ' + (res.record.time_record || '-')
+            );
+        } else {
+            $('#modalPhotoRecordInfo').text('');
+        }
+
+        if (idxInDom !== -1) {
+            currentPrevRecordId = idxInDom > 0 ? domIds[idxInDom - 1] : null;
+            currentNextRecordId = idxInDom < domIds.length - 1 ? domIds[idxInDom + 1] : null;
+        } else {
+            currentPrevRecordId = res.prev_id || null;
+            currentNextRecordId = res.next_id || null;
+        }
+        $('#btnPrevPhotoRecord').prop('disabled', !currentPrevRecordId);
+        $('#btnNextPhotoRecord').prop('disabled', !currentNextRecordId);
+
         if (!res.photos || res.photos.length === 0) {
             $('#recordPhotosEmpty').removeClass('d-none');
             return;
         }
         res.photos.forEach(function(photo) {
             var deleteBtn = canDelete
-                ? `<button type="button" class="btn btn-danger btn-xs mt-1 w-100" onclick="deleteRecordPhoto(${photo.id}, ${idRecord})"><i class="fas fa-trash"></i> Hapus</button>`
+                ? `<button type="button" class="btn btn-danger btn-xs mt-2" onclick="deleteRecordPhoto(${photo.id}, ${idRecord})"><i class="fas fa-trash"></i> Hapus</button>`
                 : '';
             var card = `
-                <div class="col-md-4 col-sm-6 mb-3" id="photo-card-${photo.id}">
-                    <div class="card h-100 shadow-sm">
-                        <a href="${photo.url}" target="_blank">
-                            <img src="${photo.url}" class="card-img-top" style="height: 180px; object-fit: cover;" alt="Foto Record">
-                        </a>
-                        <div class="card-body p-2 text-center">
-                            <small class="text-muted d-block">${photo.created_at ?? ''}</small>
-                            ${deleteBtn}
-                        </div>
+                <div class="mb-3 text-center border-bottom pb-3" id="photo-card-${photo.id}">
+                    <a href="${photo.url}" target="_blank">
+                        <img src="${photo.url}" class="img-fluid rounded shadow-sm" style="max-height: calc(100vh - 150px); width: auto; max-width: 100%; height: auto; margin: 0 auto; display: block;" alt="Foto Record">
+                    </a>
+                    <div class="mt-1">
+                        <small class="text-muted">${photo.created_at ?? ''}</small>
+                        <div>${deleteBtn}</div>
                     </div>
                 </div>
             `;
@@ -118,6 +163,15 @@ function openRecordPhotosModal(idRecord, canDelete = false) {
         $('#recordPhotosEmpty').removeClass('d-none').find('p').text('Gagal memuat foto.');
     });
 }
+
+document.addEventListener('DOMContentLoaded', function() {
+    $('#btnPrevPhotoRecord').on('click', function() {
+        if (currentPrevRecordId) openRecordPhotosModal(currentPrevRecordId, currentPhotoCanDelete);
+    });
+    $('#btnNextPhotoRecord').on('click', function() {
+        if (currentNextRecordId) openRecordPhotosModal(currentNextRecordId, currentPhotoCanDelete);
+    });
+});
 
 var modalSelectedFiles = new DataTransfer();
 

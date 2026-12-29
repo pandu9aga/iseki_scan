@@ -183,6 +183,8 @@ Route::middleware(AdminMiddleware::class)->group(function () {
     Route::get('/wa-queue/achievement/preview', [WaQueueController::class, 'previewAchievement'])->name('wa.queue.achievement.preview');
     Route::post('/wa-queue/operational-summary/trigger', [WaQueueController::class, 'triggerOperationalSummary'])->name('wa.queue.operational.trigger');
     Route::get('/wa-queue/operational-summary/preview', [WaQueueController::class, 'previewOperationalSummary'])->name('wa.queue.operational.preview');
+    Route::post('/wa-queue/rifa/trigger', [WaQueueController::class, 'triggerRifa'])->name('wa.queue.rifa.trigger');
+    Route::get('/wa-queue/rifa/preview', [WaQueueController::class, 'previewRifa'])->name('wa.queue.rifa.preview');
 
     // Admin Branch Record
     Route::get('/admin/branch_record', [AdminBranchRecordController::class, 'index'])->name('admin.branch_record');

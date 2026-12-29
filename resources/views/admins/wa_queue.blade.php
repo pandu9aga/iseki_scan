@@ -73,6 +73,17 @@
                         <i class="fas fa-hourglass-half mr-1"></i> Bad News: Menunggu Jam {{ $achievementCutoffLabel }}
                     </span>
                 @endif
+
+                {{-- Status RIFA WA hari ini --}}
+                @if($rifaQueuedToday)
+                    <span class="badge badge-warning py-2 px-2" id="badgeRifaStatus" title="Pesan RIFA WA {{ $rifaCutoffLabel }} sudah masuk antrean hari ini">
+                        <i class="fas fa-check-circle mr-1"></i> RIFA WA: Ready
+                    </span>
+                @else
+                    <span class="badge badge-light border text-muted py-2 px-2" id="badgeRifaStatus" title="Pesan RIFA WA akan otomatis diantrekan pada jam {{ $rifaCutoffLabel }}">
+                        <i class="fas fa-hourglass-half mr-1"></i> RIFA WA: Menunggu Jam {{ $rifaCutoffLabel }}
+                    </span>
+                @endif
             </div>
 
             <button id="btnTriggerAchModal" class="btn btn-outline-primary btn-sm shadow-sm" type="button" data-toggle="modal" data-target="#modalAchievementPreview">
@@ -81,6 +92,10 @@
 
             <button id="btnTriggerOpSummaryModal" class="btn btn-outline-info btn-sm shadow-sm" type="button" data-toggle="modal" data-target="#modalOperationalSummaryPreview">
                 <i class="fas fa-chart-line mr-1"></i> Preview Bad News
+            </button>
+
+            <button id="btnTriggerRifaModal" class="btn btn-outline-warning btn-sm shadow-sm" type="button" data-toggle="modal" data-target="#modalRifaPreview">
+                <i class="fas fa-calendar-check mr-1"></i> Preview RIFA WA
             </button>
 
             <button id="btnGenerateRangkuman" class="btn btn-outline-success btn-sm shadow-sm" type="button">
@@ -285,6 +300,37 @@
                 <div class="modal-footer">
                     <button class="btn btn-secondary btn-sm" type="button" data-dismiss="modal">Tutup</button>
                     <button class="btn btn-info btn-sm" type="button" id="btnEnqueueOpSummary">
+                        <i class="fas fa-plus-circle mr-1"></i> Masukkan ke Antrean WA
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Modal Preview RIFA WA --}}
+    <div class="modal fade" id="modalRifaPreview" tabindex="-1" role="dialog" aria-labelledby="modalRifaLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title font-weight-bold text-gray-800" id="modalRifaLabel">
+                        <i class="fas fa-calendar-check text-warning mr-1"></i> Preview / Generate RIFA WA
+                    </h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div id="rifaAlertStatus" class="alert alert-warning py-2 mb-3 d-none"></div>
+                    <label class="font-weight-bold small text-muted text-uppercase mb-1">Isi Pesan (Target Group: <code>120363160707493007@g.us</code>):</label>
+                    <textarea class="form-control msg-preview" id="rifaMessagePreview" rows="14" style="font-size: 0.85rem; line-height: 1.4;"></textarea>
+                    <small class="text-muted mt-2 d-block">
+                        <i class="fas fa-info-circle text-primary mr-1"></i>
+                        <strong>Otomatisasi:</strong> Sistem akan otomatis mengantrekan pesan ini 1x per hari pada jam <strong>11:50 WIB (Jumat)</strong> atau <strong>12:00 WIB (Hari biasa)</strong>.
+                    </small>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary btn-sm" type="button" data-dismiss="modal">Tutup</button>
+                    <button class="btn btn-warning btn-sm" type="button" id="btnEnqueueRifa">
                         <i class="fas fa-plus-circle mr-1"></i> Masukkan ke Antrean WA
                     </button>
                 </div>
@@ -639,6 +685,8 @@
     // ── Rangkuman Operasional Preview Handlers ──────────────────
     const OP_PREVIEW_URL = '{{ route('wa.queue.operational.preview') }}';
     const OP_TRIGGER_URL = '{{ route('wa.queue.operational.trigger') }}';
+    const RIFA_PREVIEW_URL = '{{ route('wa.queue.rifa.preview') }}';
+    const RIFA_TRIGGER_URL = '{{ route('wa.queue.rifa.trigger') }}';
 
     async function loadOpSummaryPreview(date) {
         const previewArea = document.getElementById('opSummaryMessagePreview');
@@ -721,6 +769,72 @@
             badge.title = `Pesan Bad News akan otomatis diantrekan pada jam ${cutoffLabel}`;
         }
     }
+
+    async function loadRifaPreview() {
+        const previewArea = document.getElementById('rifaMessagePreview');
+        const alertBox = document.getElementById('rifaAlertStatus');
+        previewArea.value = 'Memuat data RIFA WA...';
+        alertBox.classList.add('d-none');
+
+        try {
+            const res = await fetch(RIFA_PREVIEW_URL);
+            const data = await res.json();
+            if (!res.ok || !data.success) {
+                previewArea.value = data.message || 'Gagal memuat preview RIFA WA.';
+                return;
+            }
+            previewArea.value = data.message;
+            if (data.already_queued) {
+                alertBox.innerHTML = '<i class="fas fa-check-circle mr-1"></i> Pesan RIFA WA untuk hari ini <strong>sudah pernah diantrekan</strong>.';
+                alertBox.classList.remove('d-none');
+            }
+        } catch (err) {
+            previewArea.value = 'Gagal memuat preview data RIFA WA.';
+        }
+    }
+
+    $('#modalRifaPreview').on('show.bs.modal', function () {
+        loadRifaPreview();
+    });
+
+    document.getElementById('btnEnqueueRifa')?.addEventListener('click', async function () {
+        const btn = this;
+        const message = document.getElementById('rifaMessagePreview').value.trim();
+        if (!message) {
+            alert('Pesan tidak boleh kosong.');
+            return;
+        }
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Memproses...';
+        try {
+            const res = await fetch(RIFA_TRIGGER_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ message })
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                $('#modalRifaPreview').modal('hide');
+                const badge = document.getElementById('badgeRifaStatus');
+                if (badge) {
+                    badge.className = 'badge badge-warning py-2 px-2';
+                    badge.innerHTML = '<i class="fas fa-check-circle mr-1"></i> RIFA WA: Ready';
+                }
+                if (typeof loadQueues === 'function') loadQueues();
+            } else {
+                alert(data.message || 'Gagal memasukkan ke antrean.');
+            }
+        } catch (err) {
+            alert('Terjadi kesalahan jaringan.');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-plus-circle mr-1"></i> Masukkan ke Antrean WA';
+        }
+    });
 
     // ── Auto-Check Jam Cutoff (Jumat: 16:58, Hari biasa: 16:28) Setiap 20 Detik ──
     let autoAchCheckedToday = {{ $achievementQueuedToday ? 'true' : 'false' }};

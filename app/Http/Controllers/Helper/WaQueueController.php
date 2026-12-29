@@ -36,6 +36,7 @@ class WaQueueController extends Controller
     {
         $this->autoQueueDailyAchievement();
         $this->autoQueueDailyOperationalSummary();
+        $this->autoQueueRifaDaily();
 
         $queues = WaQueue::where('status', 'pending')->orderBy('created_at', 'asc')->get();
 
@@ -61,6 +62,8 @@ class WaQueueController extends Controller
         $targetCutoffMinutes = $this->getTargetCutoffMinutes($today);
         $isFriday = $today->isFriday();
         $isWeekend = $today->isWeekend();
+        $rifaQueuedToday = Cache::has('rifa_wa_queued_' . $today->format('Y-m-d'));
+        $rifaCutoffLabel = $isFriday ? '11:50' : '12:00';
 
         return view('admins.wa_queue', compact(
             'queues',
@@ -70,7 +73,9 @@ class WaQueueController extends Controller
             'achievementCutoffTime',
             'targetCutoffMinutes',
             'isFriday',
-            'isWeekend'
+            'isWeekend',
+            'rifaQueuedToday',
+            'rifaCutoffLabel'
         ));
     }
 
@@ -1102,5 +1107,102 @@ class WaQueueController extends Controller
         $queue->update(['status' => 'failed']);
 
         return response()->json(['success' => true, 'message' => 'Pesan ditandai gagal.']);
+    }
+
+    /**
+     * Auto-queue laporan WA harian dari iseki_rifa ke grup Bad News (120363160707493007@g.us)
+     * Jam 12:00 siang (Senin-Kamis, Sabtu, Minggu) atau jam 11:50 siang (Jumat).
+     */
+    private function autoQueueRifaDaily()
+    {
+        $now = Carbon::now();
+        $cutoffTime = $now->isFriday()
+            ? $now->copy()->setTime(11, 50, 0)
+            : $now->copy()->setTime(12, 0, 0);
+
+        if ($now->lt($cutoffTime)) {
+            return;
+        }
+
+        $todayStr = $now->format('Y-m-d');
+        $cacheKey = "rifa_wa_queued_{$todayStr}";
+
+        if (Cache::has($cacheKey)) {
+            return;
+        }
+
+        try {
+            $response = \Illuminate\Support\Facades\Http::timeout(10)
+                ->get('http://127.0.0.1/iseki_rifa/public/api/wa-teks');
+
+            if (!$response->successful()) {
+                return;
+            }
+
+            $teks = trim((string) $response->json('teks', ''));
+            if ($teks === '') {
+                return;
+            }
+
+            WaQueue::create([
+                'group_id' => self::WA_OPERATIONAL_SUMMARY_GROUP_ID,
+                'message' => $teks,
+                'status' => 'pending',
+            ]);
+
+            Cache::put($cacheKey, true, $now->copy()->endOfDay());
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Gagal auto-queue WA RIFA: ' . $e->getMessage());
+        }
+    }
+
+    public function previewRifa()
+    {
+        $todayStr = Carbon::today()->format('Y-m-d');
+        $alreadyQueued = Cache::has("rifa_wa_queued_{$todayStr}");
+
+        try {
+            $response = \Illuminate\Support\Facades\Http::timeout(10)
+                ->get('http://127.0.0.1/iseki_rifa/public/api/wa-teks');
+
+            if (!$response->successful()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal mengambil data dari iseki_rifa.',
+                    'already_queued' => $alreadyQueued,
+                ], 500);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => (string) $response->json('teks', ''),
+                'already_queued' => $alreadyQueued,
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Error: ' . $e->getMessage(),
+                'already_queued' => $alreadyQueued,
+            ], 500);
+        }
+    }
+
+    public function triggerRifa(Request $request)
+    {
+        $message = trim((string) $request->input('message', ''));
+        if ($message === '') {
+            return response()->json(['success' => false, 'message' => 'Pesan tidak boleh kosong.'], 422);
+        }
+
+        WaQueue::create([
+            'group_id' => self::WA_OPERATIONAL_SUMMARY_GROUP_ID,
+            'message' => $message,
+            'status' => 'pending',
+        ]);
+
+        $todayStr = Carbon::today()->format('Y-m-d');
+        Cache::put("rifa_wa_queued_{$todayStr}", true, Carbon::now()->endOfDay());
+
+        return response()->json(['success' => true, 'message' => 'Pesan RIFA WA berhasil dimasukkan ke antrean.']);
     }
 }
