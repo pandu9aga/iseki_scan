@@ -39,9 +39,14 @@ class RecordController extends Controller
 
         $request->validate([
             'bulk_text' => 'required|string',
+            'area' => 'required|string',
         ], [
             'bulk_text.required' => 'Input text rack code wajib diisi.',
+            'area.required' => 'Area supply wajib dipilih.',
         ]);
+
+        $locPrefix = \App\Http\Controllers\Helper\AreaRackHelper::locationFromAreaName($request->input('area'));
+        $areaNames = $locPrefix ? \App\Http\Controllers\Helper\AreaRackHelper::areaNamesForLocation($locPrefix) : [];
 
         $rawText = $request->input('bulk_text');
         $lines = preg_split('/\r\n|\r|\n/', $rawText);
@@ -63,16 +68,19 @@ class RecordController extends Controller
 
                 // Cari request waiting berdasarkan Code_Rack
                 // Prioritas pertama: request waiting terlama (FIFO)
-                $matchingRequest = RequestModel::where('Code_Rack', $codeRack)
+                $matchingQuery = RequestModel::where('Code_Rack', $codeRack)
                     ->where('Status_Request', 'Waiting')
-                    ->orderBy('Id_Request', 'asc')
-                    ->first();
+                    ->orderBy('Id_Request', 'asc');
+                if (! empty($areaNames)) {
+                    $matchingQuery->whereIn(\Illuminate\Support\Facades\DB::raw('LOWER(Area_Request)'), $areaNames);
+                }
+                $matchingRequest = $matchingQuery->first();
 
                 if (!$matchingRequest) {
                     $skippedItems[] = [
                         'line' => $index + 1,
                         'code_rack' => $codeRack,
-                        'reason' => 'Tidak ada request berstatus Waiting',
+                        'reason' => 'Tidak ada request berstatus Waiting di area ' . ($locPrefix ?? $request->input('area')),
                     ];
                     continue;
                 }
@@ -101,6 +109,15 @@ class RecordController extends Controller
                     'Id_User' => $Id_User,
                     'Id_Request' => $matchingRequest->Id_Request,
                 ]);
+
+                if ($locPrefix) {
+                    $stock = \App\Models\RackPartStock::where('rack_no', $matchingRequest->Code_Rack)
+                        ->where('rack', 'like', $locPrefix . '%')
+                        ->first();
+                    if ($stock) {
+                        $stock->increment('current_qty', $sumQty);
+                    }
+                }
 
                 $successItems[] = [
                     'line' => $index + 1,
@@ -193,9 +210,19 @@ class RecordController extends Controller
 
             // Tambah current_qty di rack_part_stocks
             $stockId = $request->input('rack_part_stock_id');
-            $stock = $stockId
-                ? \App\Models\RackPartStock::find($stockId)
-                : \App\Models\RackPartStock::where('rack_no', $validated['Code_Rack'])->first();
+            if ($stockId) {
+                $stock = \App\Models\RackPartStock::find($stockId);
+            } elseif ($matchingRequest && $matchingRequest->Area_Request) {
+                $locPrefix = \App\Http\Controllers\Helper\AreaRackHelper::locationFromAreaName($matchingRequest->Area_Request);
+                $stock = $locPrefix
+                    ? \App\Models\RackPartStock::where('rack_no', $validated['Code_Rack'])->where('rack', 'like', $locPrefix . '%')->first()
+                    : null;
+                if (! $stock) {
+                    $stock = \App\Models\RackPartStock::where('rack_no', $validated['Code_Rack'])->first();
+                }
+            } else {
+                $stock = \App\Models\RackPartStock::where('rack_no', $validated['Code_Rack'])->first();
+            }
             if ($stock) {
                 $stock->increment('current_qty', (int) $validated['Sum_Record']);
             }
@@ -450,30 +477,57 @@ class RecordController extends Controller
         $date = $request->input('date', Carbon::today()->format('Y-m-d'));
         $myId = session('Id_Member');
 
-        $records = Record::withCount('photos')
+        $query = Record::withCount('photos')
+            ->with(['member', 'user'])
             ->whereDate('Day_Record', $date)
-            ->orderBy('Time_Record', 'desc')
-            ->get()
-            ->map(function ($r) use ($myId) {
-                return [
-                    'id'         => $r->Id_Record,
-                    'code_item'  => $r->Code_Item_Rack,
-                    'code_rack'  => $r->Code_Rack,
-                    'sum_record' => $r->Sum_Record,
-                    'time'       => $r->Time_Record,
-                    'user'       => $r->display_name,
-                    'correctness'=> $r->Correctness_Record,
-                    'id_request' => $r->Id_Request,
-                    'is_mine'    => ($r->Id_User == $myId && !$r->Is_User),
-                    'photos_count' => $r->photos_count ?? 0,
-                ];
-            });
+            ->orderBy('Time_Record', 'desc');
 
-        return response()->json([
-            'date'    => $date,
-            'records' => $records,
-            'count'   => $records->count(),
-        ]);
+        return \Yajra\DataTables\Facades\DataTables::of($query)
+            ->addIndexColumn()
+            ->addColumn('rack_cell', function ($r) {
+                static $cache = [];
+                $key = $r->Code_Rack ?? '';
+                if (! isset($cache[$key])) {
+                    $pl = RackPartList::where('rack_no', $key)->first();
+                    $cache[$key] = $pl ? \App\Http\Controllers\Helper\LabelRackHelper::buildNoRack($pl->rack, $pl->cell) : '-';
+                }
+                return $cache[$key];
+            })
+            ->addColumn('sum_display', function ($r) use ($myId) {
+                $editBtn = '';
+                if ($r->Id_User == $myId && ! $r->Is_User) {
+                    $editBtn = '<button class="btn btn-sm btn-link text-warning p-0 ml-2" onclick="openEditSum('
+                        . $r->Id_Record . ',' . (int) $r->Sum_Record . ',\'' . e($r->Code_Rack) . '\',\'' . e($r->Code_Item_Rack) . '\',' . ($r->Id_Request ?? 0) . ')" title="Edit Sum">'
+                        . '<i class="fas fa-edit"></i></button>';
+                }
+                return '<div class="d-flex justify-content-center align-items-center"><span>' . (int) $r->Sum_Record . '</span>' . $editBtn . '</div>';
+            })
+            ->addColumn('correctness_badge', function ($r) {
+                if ($r->Correctness_Record == 1) {
+                    return '<span class="badge badge-success">Correct</span>';
+                } elseif ($r->Correctness_Record == 2) {
+                    return '<span class="badge badge-danger">Incorrect</span>';
+                }
+                return '<span class="badge badge-secondary">-</span>';
+            })
+            ->addColumn('time_short', function ($r) {
+                return $r->Time_Record ? substr($r->Time_Record, 0, 5) : '-';
+            })
+            ->addColumn('user_name', function ($r) {
+                return $r->display_name ?: '-';
+            })
+            ->filterColumn('user_name', function ($query, $keyword) {
+                $query->where(function ($q) use ($keyword) {
+                    $q->whereHas('member', fn ($m) => $m->where('Name_Member', 'like', "%{$keyword}%"))
+                      ->orWhereHas('user', fn ($u) => $u->where('Name_User', 'like', "%{$keyword}%"));
+                });
+            })
+            ->addColumn('foto_btn', function ($r) {
+                return '<button type="button" class="btn btn-info btn-xs mr-1" onclick="openUploadRecordPhotosModal(' . $r->Id_Record . ')" title="Upload Foto"><i class="fas fa-camera"></i></button>'
+                    . '<button type="button" class="btn btn-primary btn-xs" onclick="openRecordPhotosModal(' . $r->Id_Record . ', true)" title="Lihat Foto"><i class="fas fa-images"></i> (' . ($r->photos_count ?? 0) . ')</button>';
+            })
+            ->rawColumns(['sum_display', 'correctness_badge', 'foto_btn'])
+            ->make(true);
     }
 
     /**
@@ -919,9 +973,9 @@ class RecordController extends Controller
         }
 
         $areaLabels = [
-            'M'  => 'M - Tengah',
-            'W'  => 'W - Barat',
-            'E'  => 'E - Timur',
+            'M'  => 'M - Sub Assy & Main Line',
+            'W'  => 'W - Transmisi & Sub Engine',
+            'E'  => 'E - Mower Collector',
             'I'  => 'I - Inspeksi',
             'P'  => 'P - Painting',
             'GR' => 'GR - Gear',

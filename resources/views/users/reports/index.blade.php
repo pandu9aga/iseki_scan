@@ -82,6 +82,7 @@
                                 <th>Time Record</th>
                                 <th>Area</th>
                                 <th>Rack</th>
+                                <th>Rack Cell</th>
                                 <th>Type Tractor</th>
                                 <th>Sum Record</th>
                                 <th>Item</th>
@@ -104,6 +105,7 @@
                                 <th>Time Record</th>
                                 <th>Area</th>
                                 <th>Rack</th>
+                                <th>Rack Cell</th>
                                 <th>Type Tractor</th>
                                 <th>Sum Record</th>
                                 <th>Item</th>
@@ -127,6 +129,7 @@
                                     <td>{{ $r->Day_Record }} {{ $r->Time_Record }}</td>
                                     <td>{{ $r->request->Area_Request ?? '' }}</td>
                                     <td>{{ $r->Code_Rack }}</td>
+                                    <td>{{ \App\Http\Controllers\Helper\LabelRackHelper::getLocationForCodeRack($r->Code_Rack) }}</td>
                                     <td title="{{ $r->rack->Type_Tractor_Rack ?? '-' }}">
                                         {{ \Illuminate\Support\Str::limit($r->rack->Type_Tractor_Rack ?? '-', 20) }}
                                     </td>

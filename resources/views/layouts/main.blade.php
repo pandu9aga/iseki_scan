@@ -158,6 +158,10 @@
         #accordionSidebar .sidebar-heading {
             padding: 0.25rem 0.75rem !important;
         }
+        #collapseRequesting .collapse-item {
+            padding: 0.45rem 0.75rem !important;
+            margin-bottom: 2px;
+        }
         @media (min-width: 768px) {
             .sidebar:not(.toggled) {
                 width: 11.5rem !important;
@@ -243,43 +247,14 @@
                 </a>
                 <div id="collapseRequesting" class="collapse" aria-labelledby="headingRequesting"
                     data-parent="#accordionSidebar">
-                    <div class="bg-white py-2 collapse-inner rounded">
+                    <div class="bg-white py-2 collapse-inner rounded" style="display: block; width: max-content; min-width: 100%;">
                         <h6 class="collapse-header">Request Menu:</h6>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}">Normal</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Main-1">Main-1</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=AGV">AGV</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Main-2">Main-2</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Main">Main</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Main-3">Main-3</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=LO">LO</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Main-4">Main-4</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-0">Sub-0</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-Front-MK">Sub-Front-MK</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-1">Sub-1</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-Front-HST">Sub-Front-HST</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-2">Sub-2</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-Arm-MK">Sub-Arm-MK</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-3">Sub-3</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-Arm-HST">Sub-Arm-HST</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-4">Sub-4</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-Mid-HST">Sub-Mid-HST</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-5">Sub-5</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-Gear-MK">Sub-Gear-MK</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-6">Sub-6</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-Gear-HST">Sub-Gear-HST</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-7">Sub-7</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-Cylinder-1">Sub-Cylinder-1</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-8">Sub-8</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-Cylinder-2">Sub-Cylinder-2</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-9">Sub-9</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Cucian-Cylinder">Cucian-Cylinder</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-10">Sub-10</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Cucian-Houshing">Cucian-Houshing</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Sub-Houshing">Sub-Houshing</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=SXG-3">SXG-3</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Painting-A">Painting-A</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Painting-B">Painting-B</a>
-                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=Palletina">Palletina</a>
+                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=W">W - Transmisi &amp; Sub Engine</a>
+                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=M">M - Sub Assy &amp; Main Line</a>
+                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=E">E - Mower Collector</a>
+                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=I">I - Inspeksi</a>
+                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=P">P - Painting</a>
+                        <a class="collapse-item" href="{{ route('admin.requesting') }}?area=GR">GR - Gear</a>
                     </div>
                 </div>
             </li>

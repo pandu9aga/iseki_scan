@@ -50,14 +50,9 @@ class RequestController extends Controller
 
         $codeItem = substr($rack->Code_Item_Rack, 0, 12);
 
-        // Cek apakah sudah ada request untuk kode rack ini yang belum di-Record
-        $existing = RequestModel::where('Code_Rack', $codeRack)
-            ->where(function ($q) {
-                $q->where('Status_Request', '!=', 'Done')
-                    ->orWhereNull('Status_Request');
-            })
-            ->with('member')
-            ->first();
+        // Cek apakah sudah ada request untuk kode rack ini yang belum di-Record pada area yang sama
+        $locPrefix = \App\Http\Controllers\Helper\AreaRackHelper::locationFromAreaName($request->input('Area_Request'));
+        $existing = \App\Http\Controllers\Helper\AreaRackHelper::findActiveRequestForLocation($codeRack, $locPrefix);
 
         if ($existing) {
             $memberName = $existing->member->Name_Member ?? 'Member lain';
@@ -105,7 +100,8 @@ class RequestController extends Controller
         }
 
         if ($request->input('Area_Request') !== '') {
-            $newRequest->Area_Request = $request->input('Area_Request');
+            $locPrefix = \App\Http\Controllers\Helper\AreaRackHelper::locationFromAreaName($request->input('Area_Request'));
+        $newRequest->Area_Request = $locPrefix ?? $request->input('Area_Request');
         }
 
         // Snapshot area member saat request dibuat
@@ -170,40 +166,52 @@ class RequestController extends Controller
     {
         $date = $request->input('date', Carbon::today()->format('Y-m-d'));
 
-        $requests = RequestModel::whereDate('Day_Request', $date)
-            ->orderBy('Time_Request', 'desc')
-            ->get()
-            ->map(function ($r) {
-                return [
-                    'id' => $r->Id_Request,
-                    'code_item' => $r->Code_Item_Rack,
-                    'code_rack' => $r->Code_Rack,
-                    'sum_request' => $r->Sum_Request,
-                    'area' => $r->Area_Request,
-                    'status' => $r->Status_Request,
-                    'time' => $r->Time_Request,
-                    'user' => $r->display_name,
-                ];
-            });
+        $query = RequestModel::with(['member', 'user'])
+            ->whereDate('Day_Request', $date)
+            ->orderBy('Time_Request', 'desc');
 
-        return response()->json([
-            'date' => $date,
-            'requests' => $requests,
-            'count' => $requests->count(),
-        ]);
+        return \Yajra\DataTables\Facades\DataTables::of($query)
+            ->addIndexColumn()
+            ->addColumn('rack_cell', function ($r) {
+                static $cache = [];
+                $key = $r->Code_Rack ?? '';
+                if (! isset($cache[$key])) {
+                    $pl = \App\Models\RackPartList::where('rack_no', $key)->first();
+                    $cache[$key] = $pl ? \App\Http\Controllers\Helper\LabelRackHelper::buildNoRack($pl->rack, $pl->cell) : '-';
+                }
+                return $cache[$key];
+            })
+            ->addColumn('status_badge', function ($r) {
+                if ($r->Status_Request === 'Waiting') {
+                    return '<span class="badge badge-warning">Waiting</span>';
+                } elseif ($r->Status_Request === 'Done') {
+                    return '<span class="badge badge-success">Done</span>';
+                }
+                return '<span class="badge badge-secondary">' . e($r->Status_Request ?? '-') . '</span>';
+            })
+            ->addColumn('time_short', function ($r) {
+                return $r->Time_Request ? substr($r->Time_Request, 0, 5) : '-';
+            })
+            ->addColumn('user_name', function ($r) {
+                return $r->display_name ?: '-';
+            })
+            ->filterColumn('user_name', function ($query, $keyword) {
+                $query->where(function ($q) use ($keyword) {
+                    $q->whereHas('member', fn ($m) => $m->where('Name_Member', 'like', "%{$keyword}%"))
+                      ->orWhereHas('user', fn ($u) => $u->where('Name_User', 'like', "%{$keyword}%"));
+                });
+            })
+            ->rawColumns(['status_badge'])
+            ->make(true);
     }
 
     public function checkDuplicate(Request $request)
     {
         $codeRack = $request->input('Code_Rack');
+        $areaRequest = trim((string) $request->input('Area_Request', ''));
+        $locPrefix = \App\Http\Controllers\Helper\AreaRackHelper::locationFromAreaName($areaRequest);
 
-        $existing = RequestModel::where('Code_Rack', $codeRack)
-            ->where(function ($q) {
-                $q->where('Status_Request', '!=', 'Done')
-                    ->orWhereNull('Status_Request');
-            })
-            ->with('member')
-            ->first();
+        $existing = \App\Http\Controllers\Helper\AreaRackHelper::findActiveRequestForLocation($codeRack, $locPrefix);
 
         if ($existing) {
             $statusInfo = $existing->mcStatusInfo();

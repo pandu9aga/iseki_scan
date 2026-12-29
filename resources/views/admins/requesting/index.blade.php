@@ -29,7 +29,7 @@
                                 </button>
                             </div>
                         @endif
-                        <form class="user text-center" action="{{ route('admin.requesting.create') }}" method="POST" enctype="multipart/form-data">
+                        <form id="manualRequestForm" class="user text-center" action="{{ route('admin.requesting.create') }}" method="POST" enctype="multipart/form-data">
                             @csrf
                             <div class="row">
                                 <div class="col-lg-12 col-md-12 text-center">
@@ -169,6 +169,7 @@
                                 <th class="text-center" style="width:40px;">No</th>
                                 <th>Code Item</th>
                                 <th>Code Rack</th>
+                                <th>Rack Cell</th>
                                 <th>Area</th>
                                 <th class="text-center">Sum</th>
                                 <th class="text-center">Status</th>
@@ -327,6 +328,7 @@
             method: 'POST',
             data: {
                 Code_Rack: codeRack,
+                Area_Request: $('#Area_Request').val(),
                 _token: $('meta[name="csrf-token"]').attr('content')
             },
             success: function(response) {
@@ -437,37 +439,36 @@
     });
 </script>
 
+<link href="{{ asset('vendor/datatables/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
 <script>
+var requestDt = null;
 function loadRequestData() {
-    var date = document.getElementById('filterDateReq').value;
-    if (!date) return;
-    $.get('{{ route("admin.requesting.data") }}', { date: date }, function(res) {
-        var tbody = document.getElementById('requestDataBody');
-        var info = document.getElementById('requestDataInfo');
-        tbody.innerHTML = '';
-        if (res.requests.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Tidak ada request pada tanggal ini</td></tr>';
-            info.textContent = 'Total: 0 request'; return;
-        }
-        res.requests.forEach(function(r, i) {
-            var s = '';
-            if (r.status === 'Waiting') s = '<span class="badge badge-warning">Waiting</span>';
-            else if (r.status === 'Done') s = '<span class="badge badge-success">Done</span>';
-            else s = '<span class="badge badge-secondary">' + (r.status || '-') + '</span>';
-            tbody.innerHTML += '<tr>' +
-                '<td class="text-center">' + (i + 1) + '</td>' +
-                '<td>' + (r.code_item || '') + '</td>' +
-                '<td>' + (r.code_rack || '') + '</td>' +
-                '<td>' + (r.area || '-') + '</td>' +
-                '<td class="text-center font-weight-bold">' + (r.sum_request || 0) + '</td>' +
-                '<td class="text-center">' + s + '</td>' +
-                '<td class="text-center">' + (r.time ? r.time.substr(0,5) : '-') + '</td>' +
-                '<td>' + (r.user || '-') + '</td></tr>';
-        });
-        info.textContent = 'Total: ' + res.count + ' request(s)';
-    }).fail(function() {
-        document.getElementById('requestDataBody').innerHTML =
-            '<tr><td colspan="8" class="text-center text-danger py-3">Gagal memuat data</td></tr>';
+    if (requestDt) {
+        requestDt.ajax.reload();
+        return;
+    }
+    requestDt = $('#requestDataTable').DataTable({
+        processing: true,
+        serverSide: true,
+        pageLength: 5,
+        lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
+        ajax: {
+            url: '{{ route("admin.requesting.data") }}',
+            data: function(d) {
+                d.date = document.getElementById('filterDateReq').value;
+            }
+        },
+        columns: [
+            { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'text-center' },
+            { data: 'Code_Item_Rack', name: 'Code_Item_Rack' },
+            { data: 'Code_Rack', name: 'Code_Rack' },
+            { data: 'rack_cell', name: 'rack_cell', orderable: false, searchable: false },
+            { data: 'Area_Request', name: 'Area_Request' },
+            { data: 'Sum_Request', name: 'Sum_Request', className: 'text-center font-weight-bold' },
+            { data: 'status_badge', name: 'Status_Request', className: 'text-center', orderable: false, searchable: true },
+            { data: 'time_short', name: 'Time_Request', className: 'text-center' },
+            { data: 'user_name', name: 'user_name', orderable: false, searchable: true }
+        ]
     });
 }
 function changeDateReq(offset) {
@@ -497,12 +498,174 @@ document.addEventListener('DOMContentLoaded', function() { setTodayReq(); });
     <input type="hidden" name="checker" value="{{ $filter_checker ?? '' }}">
 </form>
 
+@include('partials.record_photos_modal')
+<script>
+(function() {
+    var form = document.getElementById('manualRequestForm');
+    if (!form) return;
+    var bypassAreaCheck = false;
+
+    form.addEventListener('submit', function(e) {
+        if (bypassAreaCheck) return;
+        var codeRack = (document.getElementById('Code_Rack').value || '').trim();
+        if (!codeRack) return;
+
+        e.preventDefault();
+        $.get("{{ route('record.stockSlots') }}", { Code_Rack: codeRack }, function(res) {
+            var slots = res.slots || [];
+            var selectedArea = ($("#Area_Request").val() || '').trim();
+            var areaMap = {
+                'W': 'W - Transmisi & Sub Engine',
+                'M': 'M - Sub Assy & Main Line',
+                'E': 'E - Mower Collector',
+                'I': 'I - Inspeksi',
+                'P': 'P - Painting',
+                'GR': 'GR - Gear'
+            };
+
+            if (slots.length > 0 && selectedArea && selectedArea !== 'Normal') {
+                var selUpper = selectedArea.toUpperCase();
+                var selPrefix = selUpper.startsWith('GR') ? 'GR' : selUpper.charAt(0);
+                var matched = slots.some(function(s) {
+                    var rUpper = (s.rack || '').toUpperCase().trim();
+                    var sPrefix = rUpper.startsWith('GR') ? 'GR' : rUpper.charAt(0);
+                    return sPrefix === selPrefix;
+                });
+
+                if (!matched) {
+                    var availableList = slots.map(function(s) { return s.area_label + ' (' + s.lokasi + ')'; }).join('<br>');
+                    var selName = areaMap[selPrefix] || selectedArea;
+                    $("#selectStockAreaCodeRack").text(codeRack);
+                    $("#selectStockAreaButtons").html(
+                        '<div class="alert alert-danger text-left small mb-0">' +
+                        'Code Rack ini tidak terdaftar di area <strong>' + selName + '</strong>, hanya ada di:<br><strong>' + availableList + '</strong>' +
+                        '</div>'
+                    );
+                    $("#selectStockAreaModal").modal('show');
+                    return;
+                }
+            }
+
+            if (slots.length > 1 && (!selectedArea || selectedArea === 'Normal')) {
+                $("#selectStockAreaCodeRack").text(codeRack);
+                var container = $("#selectStockAreaButtons").empty();
+                slots.forEach(function(slot) {
+                    var btn = $('<button type="button" class="btn btn-outline-primary btn-sm font-weight-bold">' + slot.area_label + ' <small class="text-muted">(' + slot.lokasi + ')</small></button>');
+                    btn.on('click', function() {
+                        $("#Area_Request").val(slot.area_label);
+                        $("#selectStockAreaModal").modal('hide');
+                        bypassAreaCheck = true;
+                        form.submit();
+                    });
+                    container.append(btn);
+                });
+                $("#selectStockAreaModal").modal('show');
+            } else {
+                if (slots.length === 1 && (!$("#Area_Request").val() || $("#Area_Request").val() === 'Normal')) {
+                    $("#Area_Request").val(slots[0].area_label);
+                }
+                bypassAreaCheck = true;
+                form.submit();
+            }
+        }).fail(function() {
+            bypassAreaCheck = true;
+            form.submit();
+        });
+    });
+})();
+</script>
+@endsection
+
+@section('script')
+<script src="{{ asset('vendor/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('vendor/datatables/dataTables.bootstrap4.min.js') }}"></script>
 @endsection
 
 @section('style')
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <link href="{{ asset('vendor/datatables/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
 <link href="{{ asset('css/select2.min.css') }}" rel="stylesheet">
+@include('partials.record_photos_modal')
+<script>
+(function() {
+    var form = document.getElementById('manualRequestForm');
+    if (!form) return;
+    var bypassAreaCheck = false;
+
+    form.addEventListener('submit', function(e) {
+        if (bypassAreaCheck) return;
+        var codeRack = (document.getElementById('Code_Rack').value || '').trim();
+        if (!codeRack) return;
+
+        e.preventDefault();
+        $.get("{{ route('record.stockSlots') }}", { Code_Rack: codeRack }, function(res) {
+            var slots = res.slots || [];
+            var selectedArea = ($("#Area_Request").val() || '').trim();
+            var areaMap = {
+                'W': 'W - Transmisi & Sub Engine',
+                'M': 'M - Sub Assy & Main Line',
+                'E': 'E - Mower Collector',
+                'I': 'I - Inspeksi',
+                'P': 'P - Painting',
+                'GR': 'GR - Gear'
+            };
+
+            if (slots.length > 0 && selectedArea && selectedArea !== 'Normal') {
+                var selUpper = selectedArea.toUpperCase();
+                var selPrefix = selUpper.startsWith('GR') ? 'GR' : selUpper.charAt(0);
+                var matched = slots.some(function(s) {
+                    var rUpper = (s.rack || '').toUpperCase().trim();
+                    var sPrefix = rUpper.startsWith('GR') ? 'GR' : rUpper.charAt(0);
+                    return sPrefix === selPrefix;
+                });
+
+                if (!matched) {
+                    var availableList = slots.map(function(s) { return s.area_label + ' (' + s.lokasi + ')'; }).join('<br>');
+                    var selName = areaMap[selPrefix] || selectedArea;
+                    $("#selectStockAreaCodeRack").text(codeRack);
+                    $("#selectStockAreaButtons").html(
+                        '<div class="alert alert-danger text-left small mb-0">' +
+                        'Code Rack ini tidak terdaftar di area <strong>' + selName + '</strong>, hanya ada di:<br><strong>' + availableList + '</strong>' +
+                        '</div>'
+                    );
+                    $("#selectStockAreaModal").modal('show');
+                    return;
+                }
+            }
+
+            if (slots.length > 1 && (!selectedArea || selectedArea === 'Normal')) {
+                $("#selectStockAreaCodeRack").text(codeRack);
+                var container = $("#selectStockAreaButtons").empty();
+                slots.forEach(function(slot) {
+                    var btn = $('<button type="button" class="btn btn-outline-primary btn-sm font-weight-bold">' + slot.area_label + ' <small class="text-muted">(' + slot.lokasi + ')</small></button>');
+                    btn.on('click', function() {
+                        $("#Area_Request").val(slot.area_label);
+                        $("#selectStockAreaModal").modal('hide');
+                        bypassAreaCheck = true;
+                        form.submit();
+                    });
+                    container.append(btn);
+                });
+                $("#selectStockAreaModal").modal('show');
+            } else {
+                if (slots.length === 1 && (!$("#Area_Request").val() || $("#Area_Request").val() === 'Normal')) {
+                    $("#Area_Request").val(slots[0].area_label);
+                }
+                bypassAreaCheck = true;
+                form.submit();
+            }
+        }).fail(function() {
+            bypassAreaCheck = true;
+            form.submit();
+        });
+    });
+})();
+</script>
+@endsection
+
+@section('script')
+<script src="{{ asset('vendor/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('vendor/datatables/dataTables.bootstrap4.min.js') }}"></script>
 @endsection
 
 {{-- Modal Konfirmasi Check --}}

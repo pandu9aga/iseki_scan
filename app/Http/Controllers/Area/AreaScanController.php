@@ -90,13 +90,14 @@ class AreaScanController extends Controller
             $stockOverride = true;
         }
 
-        $waitingRequest = RequestModel::where('Code_Rack', $codeRack)
-            ->where('Status_Request', 'Waiting')
-            ->first();
+        $locPrefix = \App\Http\Controllers\Helper\AreaRackHelper::locationFromAreaName($request->input('area'));
+        $waitingRequest = \App\Http\Controllers\Helper\AreaRackHelper::findActiveRequestForLocation($codeRack, $locPrefix);
 
+        $locPrefix = \App\Http\Controllers\Helper\AreaRackHelper::locationFromAreaName($request->input('area'));
         $marshallingUrgentFields = [
             'Is_Marshalling' => 1,
             'Sequence_No_Record' => $sequenceNoRecord,
+            'Area_Urgent' => $locPrefix,
         ];
 
         // ============================================================
@@ -466,6 +467,9 @@ class AreaScanController extends Controller
                 $newReq->Status_Request = 'Waiting';
                 $newReq->Sum_Request = $sumRequest;
                 $newReq->Urgent_Request = 1;
+                if ($locPrefix) {
+                    $newReq->Area_Request = $locPrefix;
+                }
                 $newReq->save();
 
                 $idRequestNew = $newReq->Id_Request;
@@ -591,9 +595,8 @@ class AreaScanController extends Controller
         }
 
         // Cari waiting request yang ada (TIDAK buat baru di sini)
-        $waitingRequest = RequestModel::where('Code_Rack', $codeRack)
-            ->where('Status_Request', 'Waiting')
-            ->first();
+        $locPrefix = \App\Http\Controllers\Helper\AreaRackHelper::locationFromAreaName($request->input('area'));
+        $waitingRequest = \App\Http\Controllers\Helper\AreaRackHelper::findActiveRequestForLocation($codeRack, $locPrefix);
 
         // ============================================================
         // PRIORITAS 1: Request berstatus QC (label dari MC) → salah MC
@@ -1018,6 +1021,9 @@ class AreaScanController extends Controller
                 $newReq->Status_Request = 'Waiting';
                 $newReq->Sum_Request = $sumRequest;
                 $newReq->Urgent_Request = 1;
+                if ($locPrefix) {
+                    $newReq->Area_Request = $locPrefix;
+                }
                 $newReq->save();
 
                 $idRequestNew = $newReq->Id_Request;

@@ -116,9 +116,19 @@ class AdminRecordingController extends Controller
 
             // Tambah current_qty di rack_part_stocks
             $stockId = $request->input('rack_part_stock_id');
-            $stock = $stockId
-                ? \App\Models\RackPartStock::find($stockId)
-                : \App\Models\RackPartStock::where('rack_no', $validated['Code_Rack'])->first();
+            if ($stockId) {
+                $stock = \App\Models\RackPartStock::find($stockId);
+            } elseif ($matchingRequest && $matchingRequest->Area_Request) {
+                $locPrefix = \App\Http\Controllers\Helper\AreaRackHelper::locationFromAreaName($matchingRequest->Area_Request);
+                $stock = $locPrefix
+                    ? \App\Models\RackPartStock::where('rack_no', $validated['Code_Rack'])->where('rack', 'like', $locPrefix . '%')->first()
+                    : null;
+                if (! $stock) {
+                    $stock = \App\Models\RackPartStock::where('rack_no', $validated['Code_Rack'])->first();
+                }
+            } else {
+                $stock = \App\Models\RackPartStock::where('rack_no', $validated['Code_Rack'])->first();
+            }
             if ($stock) {
                 $stock->increment('current_qty', (int) $validated['Sum_Record']);
             }
@@ -275,28 +285,50 @@ class AdminRecordingController extends Controller
     {
         $date = $request->input('date', Carbon::today()->format('Y-m-d'));
 
-        $records = Record::withCount('photos')
+        $query = Record::withCount('photos')
+            ->with(['member', 'user'])
             ->whereDate('Day_Record', $date)
-            ->orderBy('Time_Record', 'desc')
-            ->get()
-            ->map(function ($r) {
-                return [
-                    'id' => $r->Id_Record,
-                    'code_item' => $r->Code_Item_Rack,
-                    'code_rack' => $r->Code_Rack,
-                    'sum_record' => $r->Sum_Record,
-                    'time' => $r->Time_Record,
-                    'user' => $r->display_name,
-                    'correctness' => $r->Correctness_Record,
-                    'photos_count' => $r->photos_count ?? 0,
-                ];
-            });
+            ->orderBy('Time_Record', 'desc');
 
-        return response()->json([
-            'date' => $date,
-            'records' => $records,
-            'count' => $records->count(),
-        ]);
+        return \Yajra\DataTables\Facades\DataTables::of($query)
+            ->addIndexColumn()
+            ->addColumn('rack_cell', function ($r) {
+                static $cache = [];
+                $key = $r->Code_Rack ?? '';
+                if (! isset($cache[$key])) {
+                    $pl = \App\Models\RackPartList::where('rack_no', $key)->first();
+                    $cache[$key] = $pl ? \App\Http\Controllers\Helper\LabelRackHelper::buildNoRack($pl->rack, $pl->cell) : '-';
+                }
+                return $cache[$key];
+            })
+            ->addColumn('correctness_badge', function ($r) {
+                if ($r->Correctness_Record == 1) {
+                    return '<span class="badge badge-success">Correct</span>';
+                } elseif ($r->Correctness_Record == 2) {
+                    return '<span class="badge badge-danger">Incorrect</span>';
+                }
+                return '<span class="badge badge-secondary">-</span>';
+            })
+            ->addColumn('time_short', function ($r) {
+                return $r->Time_Record ? substr($r->Time_Record, 0, 5) : '-';
+            })
+            ->addColumn('user_name', function ($r) {
+                return $r->display_name ?: '-';
+            })
+            ->filterColumn('user_name', function ($query, $keyword) {
+                $query->where(function ($q) use ($keyword) {
+                    $q->whereHas('member', fn ($m) => $m->where('Name_Member', 'like', "%{$keyword}%"))
+                      ->orWhereHas('user', fn ($u) => $u->where('Name_User', 'like', "%{$keyword}%"));
+                });
+            })
+            ->addColumn('foto_btn', function ($r) {
+                if (($r->photos_count ?? 0) > 0) {
+                    return '<button type="button" class="btn btn-primary btn-xs" onclick="openRecordPhotosModal(' . $r->Id_Record . ', false)"><i class="fas fa-images"></i> ' . $r->photos_count . '</button>';
+                }
+                return '<span class="text-muted">-</span>';
+            })
+            ->rawColumns(['correctness_badge', 'foto_btn'])
+            ->make(true);
     }
 
     public function checkMultiple(Request $request)

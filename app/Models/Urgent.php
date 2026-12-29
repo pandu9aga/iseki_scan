@@ -34,6 +34,7 @@ class Urgent extends Model
         'Id_Type_User',
         'Id_User',
         'Code_Rack',
+        'Area_Urgent',
         'Id_Request',
         'Id_Member',
         'Time_Urgent',

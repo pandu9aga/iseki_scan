@@ -192,7 +192,7 @@
                         </div>
                         <!-- Modal Pilih Area -->
                         <div class="modal fade" id="areaModal" tabindex="-1" role="dialog" aria-hidden="true">
-                            <div class="modal-dialog" role="document">
+                            <div class="modal-dialog modal-dialog-centered" role="document" style="display: flex; align-items: center; min-height: calc(100vh - 1rem); margin: 0.5rem auto;">
                                 <div class="modal-content">
                                     <div class="modal-header">
                                         <h5 class="modal-title">Pilih Area Supply</h5>
@@ -256,6 +256,18 @@
                                         <div class="alert alert-info py-2" style="font-size: 13px;">
                                             <i class="fas fa-info-circle mr-1"></i>
                                             Masukkan <strong>Code Rack</strong> per baris. Item yang tidak memiliki request waiting akan <strong>dilewati</strong> dan didaftarkan pada laporan hasil. Jumlah record otomatis disamakan dengan sum request.
+                                        </div>
+                                        <div class="form-group mb-2">
+                                            <label for="bulkAreaSelect" class="font-weight-bold text-dark" style="font-size: 14px;">Pilih Area Supply <span class="text-danger">*</span>:</label>
+                                            <select id="bulkAreaSelect" class="form-control form-control-sm" required>
+                                                <option value="">-- Pilih Area --</option>
+                                                <option value="W">W - Transmisi &amp; Sub Engine</option>
+                                                <option value="M">M - Sub Assy &amp; Main Line</option>
+                                                <option value="E">E - Mower Collector</option>
+                                                <option value="I">I - Inspeksi</option>
+                                                <option value="P">P - Painting</option>
+                                                <option value="GR">GR - Gear</option>
+                                            </select>
                                         </div>
                                         <div class="form-group mb-2">
                                             <label for="bulk_text" class="font-weight-bold text-dark" style="font-size: 14px;">Daftar Code Rack (1 Baris = 1 Code Rack):</label>
@@ -376,6 +388,7 @@
                             <th class="text-center" style="width:40px;">No</th>
                             <th>Code Item</th>
                             <th>Code Rack</th>
+                            <th>Rack Cell</th>
                             <th class="text-center">Sum</th>
                             <th class="text-center">Correctness</th>
                             <th>Time</th>
@@ -500,9 +513,22 @@
 
     function formatRakCell(res) {
         if (!res) return '-/-';
-        let r = res.rack ? res.rack : (res.rack_no ? res.rack_no : (res.expected_rack ? res.expected_rack : '-'));
-        let c = res.cell ? res.cell : '-';
-        return r + '/' + c;
+        let rRaw = res.rack ? res.rack : (res.rack_no ? res.rack_no : (res.expected_rack ? res.expected_rack : ''));
+        let cRaw = res.cell ? res.cell : '';
+        if (!rRaw && !cRaw) return '-/-';
+
+        let rArr = Array.isArray(rRaw) ? rRaw : String(rRaw).split(',').map(s => s.trim());
+        let cArr = Array.isArray(cRaw) ? cRaw : String(cRaw).split(',').map(s => s.trim());
+        let max = Math.max(rArr.length, cArr.length);
+        let pairs = [];
+        for (let i = 0; i < max; i++) {
+            let r = (rArr[i] || '').trim();
+            let c = (cArr[i] || '').trim();
+            if (r && c) pairs.push(r + ' ' + c);
+            else if (r) pairs.push(r);
+            else if (c) pairs.push(c);
+        }
+        return pairs.length ? pairs.join(', ') : '-/-';
     }
 
     function lookupItemLabel(itemCode) {
@@ -685,11 +711,20 @@
                 // lebih dari 1 -> tampilkan modal
                 let areaOptions = $("#areaOptions");
                 areaOptions.empty();
+                let areaMap = {
+                    'W': 'W - Transmisi & Sub Engine',
+                    'M': 'M - Sub Assy & Main Line',
+                    'E': 'E - Mower Collector',
+                    'I': 'I - Inspeksi',
+                    'P': 'P - Painting',
+                    'GR': 'GR - Gear'
+                };
                 response.requests.forEach(r => {
+                    let areaLabel = areaMap[(r.area || '').toUpperCase().trim()] || r.area;
                     areaOptions.append(`
                             <button type="button" class="list-group-item list-group-item-action"
                                 onclick="selectArea('${r.id}')">
-                                ${r.area}
+                                ${areaLabel}
                             </button>
                         `);
                 });
@@ -701,6 +736,10 @@
     function proceedRecord(idRequest) {
         let form = $("#recordForm");
         form.append(`<input type="hidden" name="Id_Request" value="${idRequest}">`);
+        if (idRequest && parseInt(idRequest, 10) > 0) {
+            form.submit();
+            return;
+        }
         let codeRack = $("#Code_Rack").val();
 
         $.get("{{ route('record.stockSlots') }}", { Code_Rack: codeRack }, function(res) {
@@ -758,51 +797,36 @@
     });
 </script>
 
+<link href="{{ asset('vendor/datatables/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
 <script>
+    var recordDt = null;
     function loadRecordData() {
-        var date = document.getElementById('filterDateRec').value;
-        if (!date) return;
-        $.get('{{ route("record.data") }}', {
-            date: date
-        }, function(res) {
-            var tbody = document.getElementById('recordDataBody');
-            var info = document.getElementById('recordDataInfo');
-            tbody.innerHTML = '';
-            if (res.records.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Tidak ada record pada tanggal ini</td></tr>';
-                info.textContent = 'Total: 0 record';
-                return;
-            }
-            res.records.forEach(function(r, i) {
-                var c = '';
-                if (r.correctness == 1) c = '<span class="badge badge-success">Correct</span>';
-                else if (r.correctness == 2) c = '<span class="badge badge-danger">Incorrect</span>';
-                else c = '<span class="badge badge-secondary">-</span>';
-
-                var editBtn = '';
-                if (r.is_mine) {
-                    editBtn = '<button class="btn btn-sm btn-link text-warning p-0 ml-2" onclick="openEditSum(' +
-                        r.id + ',' + r.sum_record + ',\'' + (r.code_rack || '') + '\',\'' + (r.code_item || '') + '\',' + (r.id_request || 0) + ')" title="Edit Sum">'
-                        + '<i class="fas fa-edit"></i></button>';
+        if (recordDt) {
+            recordDt.ajax.reload();
+            return;
+        }
+        recordDt = $('#recordDataTable').DataTable({
+            processing: true,
+            serverSide: true,
+            pageLength: 5,
+            lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
+            ajax: {
+                url: '{{ route("record.data") }}',
+                data: function(d) {
+                    d.date = document.getElementById('filterDateRec').value;
                 }
-
-                tbody.innerHTML += '<tr>' +
-                    '<td class="text-center">' + (i + 1) + '</td>' +
-                    '<td>' + (r.code_item || '') + '</td>' +
-                    '<td>' + (r.code_rack || '') + '</td>' +
-                    '<td class="text-center font-weight-bold"><div class="d-flex justify-content-center align-items-center"><span>' + (r.sum_record || 0) + '</span>' + editBtn + '</div></td>' +
-                    '<td class="text-center">' + c + '</td>' +
-                    '<td class="text-center">' + (r.time ? r.time.substr(0, 5) : '-') + '</td>' +
-                    '<td>' + (r.user || '-') + '</td>' +
-                    '<td class="text-center text-nowrap">' +
-                        '<button type="button" class="btn btn-info btn-xs mr-1" onclick="openUploadRecordPhotosModal(' + r.id + ')" title="Upload Foto"><i class="fas fa-camera"></i></button>' +
-                        '<button type="button" class="btn btn-primary btn-xs" onclick="openRecordPhotosModal(' + r.id + ', true)" title="Lihat Foto"><i class="fas fa-images"></i> ' + (r.photos_count || 0) + '</button>' +
-                    '</td></tr>';
-            });
-            info.textContent = 'Total: ' + res.count + ' record(s)';
-        }).fail(function() {
-            document.getElementById('recordDataBody').innerHTML =
-                '<tr><td colspan="8" class="text-center text-danger py-3">Gagal memuat data</td></tr>';
+            },
+            columns: [
+                { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'text-center' },
+                { data: 'Code_Item_Rack', name: 'Code_Item_Rack' },
+                { data: 'Code_Rack', name: 'Code_Rack' },
+                { data: 'rack_cell', name: 'rack_cell', orderable: false, searchable: false },
+                { data: 'sum_display', name: 'Sum_Record', className: 'text-center font-weight-bold', orderable: false, searchable: true },
+                { data: 'correctness_badge', name: 'Correctness_Record', className: 'text-center', orderable: false, searchable: false },
+                { data: 'time_short', name: 'Time_Record', className: 'text-center' },
+                { data: 'user_name', name: 'user_name', orderable: false, searchable: true },
+                { data: 'foto_btn', name: 'foto_btn', className: 'text-center text-nowrap', orderable: false, searchable: false }
+            ]
         });
     }
 
@@ -992,6 +1016,13 @@
             return;
         }
 
+        var areaVal = document.getElementById('bulkAreaSelect').value;
+        if (!areaVal) {
+            alertBox.textContent = 'Silakan pilih Area Supply terlebih dahulu!';
+            alertBox.style.display = 'block';
+            return;
+        }
+
         btn.disabled = true;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Memproses...';
 
@@ -1000,6 +1031,7 @@
             method: 'POST',
             data: {
                 _token: '{{ csrf_token() }}',
+                area: areaVal,
                 bulk_text: text
             },
             success: function(res) {
@@ -1076,6 +1108,11 @@
 </script>
 @endsection
 
+@section('script')
+<script src="{{ asset('vendor/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('vendor/datatables/dataTables.bootstrap4.min.js') }}"></script>
+@endsection
+
 @section('bujukan')
 <!DOCTYPE html>
 <html lang="en">
@@ -1124,6 +1161,11 @@
 </html>
 @endsection
 
+@section('script')
+<script src="{{ asset('vendor/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('vendor/datatables/dataTables.bootstrap4.min.js') }}"></script>
+@endsection
+
 @section('testing')
 <!DOCTYPE html>
 <html lang="en">
@@ -1142,4 +1184,9 @@
 </body>
 
 </html>
+@endsection
+
+@section('script')
+<script src="{{ asset('vendor/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('vendor/datatables/dataTables.bootstrap4.min.js') }}"></script>
 @endsection

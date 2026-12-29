@@ -111,6 +111,7 @@
 
                     <form action="{{ route('user.urgents.process') }}" method="POST" id="scanForm">
                         @csrf
+                        <input type="hidden" name="area" id="urgentAreaInput" value="">
                         <div class="form-group text-left">
                             <label for="Code_Rack">Scan atau Ketik Kode Rak</label>
                             <div class="input-group">
@@ -133,6 +134,52 @@
     </div>
 
 </div>
+@include('partials.record_photos_modal')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var scanForm = document.getElementById('scanForm');
+    if (!scanForm) return;
+    var bypassArea = false;
+
+    scanForm.addEventListener('submit', function(e) {
+        if (bypassArea) return;
+        var codeRack = (document.getElementById('Code_Rack').value || '').trim();
+        if (!codeRack) return;
+
+        e.preventDefault();
+        fetch("{{ route('record.stockSlots') }}?Code_Rack=" + encodeURIComponent(codeRack))
+            .then(function(r) { return r.json(); })
+            .then(function(res) {
+                var slots = res.slots || [];
+                if (slots.length > 1) {
+                    $('#selectStockAreaCodeRack').text(codeRack);
+                    var container = $('#selectStockAreaButtons').empty();
+                    slots.forEach(function(slot) {
+                        var btn = $('<button type="button" class="btn btn-outline-primary btn-sm font-weight-bold">' + slot.area_label + ' <small class="text-muted">(' + slot.lokasi + ')</small></button>');
+                        btn.on('click', function() {
+                            document.getElementById('urgentAreaInput').value = slot.area_label;
+                            $('#selectStockAreaModal').modal('hide');
+                            bypassArea = true;
+                            scanForm.submit();
+                        });
+                        container.append(btn);
+                    });
+                    $('#selectStockAreaModal').modal('show');
+                } else {
+                    if (slots.length === 1) {
+                        document.getElementById('urgentAreaInput').value = slots[0].area_label;
+                    }
+                    bypassArea = true;
+                    scanForm.submit();
+                }
+            })
+            .catch(function() {
+                bypassArea = true;
+                scanForm.submit();
+            });
+    });
+});
+</script>
 @endsection
 
 @section('script')
@@ -219,5 +266,51 @@
         });
     @endif
 
+</script>
+@include('partials.record_photos_modal')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var scanForm = document.getElementById('scanForm');
+    if (!scanForm) return;
+    var bypassArea = false;
+
+    scanForm.addEventListener('submit', function(e) {
+        if (bypassArea) return;
+        var codeRack = (document.getElementById('Code_Rack').value || '').trim();
+        if (!codeRack) return;
+
+        e.preventDefault();
+        fetch("{{ route('record.stockSlots') }}?Code_Rack=" + encodeURIComponent(codeRack))
+            .then(function(r) { return r.json(); })
+            .then(function(res) {
+                var slots = res.slots || [];
+                if (slots.length > 1) {
+                    $('#selectStockAreaCodeRack').text(codeRack);
+                    var container = $('#selectStockAreaButtons').empty();
+                    slots.forEach(function(slot) {
+                        var btn = $('<button type="button" class="btn btn-outline-primary btn-sm font-weight-bold">' + slot.area_label + ' <small class="text-muted">(' + slot.lokasi + ')</small></button>');
+                        btn.on('click', function() {
+                            document.getElementById('urgentAreaInput').value = slot.area_label;
+                            $('#selectStockAreaModal').modal('hide');
+                            bypassArea = true;
+                            scanForm.submit();
+                        });
+                        container.append(btn);
+                    });
+                    $('#selectStockAreaModal').modal('show');
+                } else {
+                    if (slots.length === 1) {
+                        document.getElementById('urgentAreaInput').value = slots[0].area_label;
+                    }
+                    bypassArea = true;
+                    scanForm.submit();
+                }
+            })
+            .catch(function() {
+                bypassArea = true;
+                scanForm.submit();
+            });
+    });
+});
 </script>
 @endsection

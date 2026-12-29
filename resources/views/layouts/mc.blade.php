@@ -275,7 +275,7 @@
             <li class="nav-item">
                 <a class="nav-link" href="{{ route('mc_forgot') }}">
                     <i class="fas fa-fw fa-question-circle"></i>
-                    <span>9/ Forgot</span></a>
+                    <span>9. Forgot</span></a>
             </li>
 
             <!-- Divider -->

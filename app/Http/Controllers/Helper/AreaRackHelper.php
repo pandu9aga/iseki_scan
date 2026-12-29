@@ -237,4 +237,113 @@ class AreaRackHelper
 
         return $summary;
     }
+
+    /**
+     * Daftar kemungkinan Area_Request yang termasuk ke dalam satu kode location (M, W, E, I, P, GR).
+     */
+    public static function areaNamesForLocation(string $location): array
+    {
+        $loc = strtoupper(trim($location));
+        $map = [
+            'M'  => ['sub_assy', 'main_line', 'm', 'm - tengah', 'tengah'],
+            'W'  => ['transmisi', 'front_axle', 'sub_engine', 'w', 'w - barat', 'barat'],
+            'E'  => ['mowcol', 'e', 'e - timur', 'timur'],
+            'I'  => ['inspeksi', 'i', 'i - inspeksi'],
+            'P'  => ['painting', 'p', 'p - painting', 'line a', 'line b', 'line_a', 'line_b'],
+            'GR' => ['gr', 'gr - gear', 'gear'],
+        ];
+
+        return $map[$loc] ?? [strtolower($loc)];
+    }
+
+    /**
+     * Petakan string Area_Request ke kode location (M, W, E, I, P, GR).
+     */
+    public static function locationFromAreaName(?string $areaName): ?string
+    {
+        $lower = strtolower(trim((string) $areaName));
+        if ($lower === '') {
+            return null;
+        }
+
+        foreach (['M', 'W', 'E', 'I', 'P', 'GR'] as $loc) {
+            if (in_array($lower, self::areaNamesForLocation($loc), true)) {
+                return $loc;
+            }
+        }
+
+        if (preg_match('/^(GR|M|W|E|I|P)\s*-/i', trim((string) $areaName), $m)) {
+            return strtoupper($m[1]);
+        }
+
+        return null;
+    }
+
+    /**
+     * Cari request aktif (belum Done) untuk Code_Rack pada kode location tertentu (M, W, E, I, P, GR).
+     * Request lama (Area_Request tidak terstruktur) dianggap mencakup semua area Code_Rack tsb di rack_part_stocks.
+     */
+    public static function findActiveRequestForLocation(string $codeRack, ?string $locPrefix)
+    {
+        $activeRequests = \App\Models\Request::where('Code_Rack', $codeRack)
+            ->where(function ($q) {
+                $q->where('Status_Request', '!=', 'Done')
+                    ->orWhereNull('Status_Request');
+            })
+            ->with('member')
+            ->orderBy('Id_Request', 'desc')
+            ->get();
+
+        if ($activeRequests->isEmpty()) {
+            return null;
+        }
+
+        if (! $locPrefix) {
+            $distinctLocs = \App\Models\RackPartStock::where('rack_no', $codeRack)
+                ->pluck('rack')
+                ->map(function ($r) {
+                    $u = strtoupper(trim((string) $r));
+                    return str_starts_with($u, 'GR') ? 'GR' : ($u !== '' ? $u[0] : '');
+                })
+                ->filter()
+                ->unique()
+                ->count();
+            if ($distinctLocs > 1 && $activeRequests->count() < $distinctLocs) {
+                return null;
+            }
+            return $activeRequests->first();
+        }
+
+        $stockLocations = null;
+
+        foreach ($activeRequests as $req) {
+            $reqLoc = self::locationFromAreaName($req->Area_Request);
+            if ($reqLoc !== null) {
+                if ($reqLoc === $locPrefix) {
+                    return $req;
+                }
+                continue;
+            }
+
+            // Request lama: cek di rack_part_stocks apakah Code_Rack ada di locPrefix
+            if ($stockLocations === null) {
+                $stockLocations = \App\Models\RackPartStock::where('rack_no', $codeRack)
+                    ->pluck('rack')
+                    ->map(function ($r) {
+                        $u = strtoupper(trim((string) $r));
+                        return str_starts_with($u, 'GR') ? 'GR' : ($u !== '' ? $u[0] : '');
+                    })
+                    ->filter()
+                    ->unique()
+                    ->values()
+                    ->all();
+            }
+
+            if (empty($stockLocations) || in_array($locPrefix, $stockLocations, true)) {
+                return $req;
+            }
+        }
+
+        return null;
+    }
 }

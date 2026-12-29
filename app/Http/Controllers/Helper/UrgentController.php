@@ -203,6 +203,9 @@ $query = Urgent::with(['member', 'user', 'reporterMember', 'requestModel.rack', 
                 ->addColumn('Rack_Location', function ($urgent) {
                     return $this->getRackLocation($urgent->Code_Rack);
                 })
+                ->addColumn('Area_Urgent_Display', function ($urgent) {
+                    return $urgent->Area_Urgent ?: (optional($urgent->request)->Area_Request ?: '-');
+                })
                 ->rawColumns(['PIC_Urgent', 'Name_Part', 'Mistake_Category', 'Request_Details', 'Reporter', 'Record_Time', 'Request_Time'])
                 ->make(true);
         }
@@ -407,9 +410,8 @@ $query = Urgent::with(['member', 'user', 'reporterMember', 'requestModel.rack', 
         }
 
         // Cari waiting request yang ada (TIDAK buat baru di sini)
-        $waitingRequest = RequestModel::where('Code_Rack', $codeRack)
-            ->where('Status_Request', 'Waiting')
-            ->first();
+        $locPrefix = \App\Http\Controllers\Helper\AreaRackHelper::locationFromAreaName($request->input('area'));
+        $waitingRequest = \App\Http\Controllers\Helper\AreaRackHelper::findActiveRequestForLocation($codeRack, $locPrefix);
 
         // ============================================================
         // PRIORITAS 0: Sum Mismatch (Part Sum Not Match) masih OPEN
@@ -902,6 +904,9 @@ $query = Urgent::with(['member', 'user', 'reporterMember', 'requestModel.rack', 
                 $newReq->Status_Request = 'Waiting';
                 $newReq->Sum_Request = $sumRequest;
                 $newReq->Urgent_Request = 1;
+                if ($locPrefix) {
+                    $newReq->Area_Request = $locPrefix;
+                }
                 $newReq->save();
 
                 $idRequestNew = $newReq->Id_Request;
@@ -1257,6 +1262,9 @@ $query = Urgent::with(['member', 'user', 'reporterMember', 'requestModel.rack', 
                 })
                 ->addColumn('Rack_Location', function ($urgent) {
                     return $this->getRackLocation($urgent->Code_Rack);
+                })
+                ->addColumn('Area_Urgent_Display', function ($urgent) {
+                    return $urgent->Area_Urgent ?: (optional($urgent->request)->Area_Request ?: '-');
                 })
                 ->rawColumns(['Time_Urgent', 'PIC_Urgent', 'Name_Part', 'Mistake_Category', 'Request_Details', 'Reporter', 'Request_Time'])
                 ->make(true);

@@ -132,7 +132,7 @@
 
                         <!-- Modal Pilih Area -->
                         <div class="modal fade" id="areaModal" tabindex="-1" role="dialog" aria-hidden="true">
-                            <div class="modal-dialog" role="document">
+                            <div class="modal-dialog modal-dialog-centered" role="document" style="display: flex; align-items: center; min-height: calc(100vh - 1rem); margin: 0.5rem auto;">
                                 <div class="modal-content">
                                     <div class="modal-header">
                                         <h5 class="modal-title">Pilih Area Supply</h5>
@@ -239,6 +239,7 @@
                                 <th class="text-center" style="width:40px;">No</th>
                                 <th>Code Item</th>
                                 <th>Code Rack</th>
+                                <th>Rack Cell</th>
                                 <th class="text-center">Sum</th>
                                 <th class="text-center">Correctness</th>
                                 <th>Time</th>
@@ -407,11 +408,20 @@
                 // lebih dari 1 -> tampilkan modal
                 let areaOptions = $("#areaOptions");
                 areaOptions.empty();
+                let areaMap = {
+                    'W': 'W - Transmisi & Sub Engine',
+                    'M': 'M - Sub Assy & Main Line',
+                    'E': 'E - Mower Collector',
+                    'I': 'I - Inspeksi',
+                    'P': 'P - Painting',
+                    'GR': 'GR - Gear'
+                };
                 response.requests.forEach(r => {
+                    let areaLabel = areaMap[(r.area || '').toUpperCase().trim()] || r.area;
                     areaOptions.append(`
                             <button type="button" class="list-group-item list-group-item-action"
                                 onclick="selectArea('${r.id}')">
-                                ${r.area}
+                                ${areaLabel}
                             </button>
                         `);
                 });
@@ -423,6 +433,10 @@
     function proceedRecord(idRequest) {
         let form = $("#recordForm");
         form.append(`<input type="hidden" name="Id_Request" value="${idRequest}">`);
+        if (idRequest && parseInt(idRequest, 10) > 0) {
+            form.submit();
+            return;
+        }
         let codeRack = $("#Code_Rack").val();
 
         $.get("{{ route('record.stockSlots') }}", { Code_Rack: codeRack }, function(res) {
@@ -471,41 +485,36 @@
     });
 </script>
 
+<link href="{{ asset('vendor/datatables/dataTables.bootstrap4.min.css') }}" rel="stylesheet">
 <script>
+var recordDt = null;
 function loadRecordData() {
-    var date = document.getElementById('filterDateRec').value;
-    if (!date) return;
-    $.get('{{ route("admin.recording.data") }}', { date: date }, function(res) {
-        var tbody = document.getElementById('recordDataBody');
-        var info = document.getElementById('recordDataInfo');
-        tbody.innerHTML = '';
-        if (res.records.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-3">Tidak ada record pada tanggal ini</td></tr>';
-            info.textContent = 'Total: 0 record'; return;
-        }
-        res.records.forEach(function(r, i) {
-            var c = '';
-            if (r.correctness == 1) c = '<span class="badge badge-success">Correct</span>';
-            else if (r.correctness == 2) c = '<span class="badge badge-danger">Incorrect</span>';
-            else c = '<span class="badge badge-secondary">-</span>';
-            tbody.innerHTML += '<tr>' +
-                '<td class="text-center">' + (i + 1) + '</td>' +
-                '<td>' + (r.code_item || '') + '</td>' +
-                '<td>' + (r.code_rack || '') + '</td>' +
-                '<td class="text-center font-weight-bold">' + (r.sum_record || 0) + '</td>' +
-                '<td class="text-center">' + c + '</td>' +
-                '<td class="text-center">' + (r.time ? r.time.substr(0,5) : '-') + '</td>' +
-                '<td>' + (r.user || '-') + '</td>' +
-                '<td class="text-center">' +
-                    ((r.photos_count && r.photos_count > 0)
-                        ? '<button type="button" class="btn btn-primary btn-xs" onclick="openRecordPhotosModal(' + r.id + ', false)"><i class="fas fa-images"></i> ' + r.photos_count + '</button>'
-                        : '<span class="text-muted">-</span>') +
-                '</td></tr>';
-        });
-        info.textContent = 'Total: ' + res.count + ' record(s)';
-    }).fail(function() {
-        document.getElementById('recordDataBody').innerHTML =
-            '<tr><td colspan="8" class="text-center text-danger py-3">Gagal memuat data</td></tr>';
+    if (recordDt) {
+        recordDt.ajax.reload();
+        return;
+    }
+    recordDt = $('#recordDataTable').DataTable({
+        processing: true,
+        serverSide: true,
+        pageLength: 5,
+        lengthMenu: [[5, 10, 25, 50], [5, 10, 25, 50]],
+        ajax: {
+            url: '{{ route("admin.recording.data") }}',
+            data: function(d) {
+                d.date = document.getElementById('filterDateRec').value;
+            }
+        },
+        columns: [
+            { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'text-center' },
+            { data: 'Code_Item_Rack', name: 'Code_Item_Rack' },
+            { data: 'Code_Rack', name: 'Code_Rack' },
+            { data: 'rack_cell', name: 'rack_cell', orderable: false, searchable: false },
+            { data: 'Sum_Record', name: 'Sum_Record', className: 'text-center font-weight-bold' },
+            { data: 'correctness_badge', name: 'Correctness_Record', className: 'text-center', orderable: false, searchable: false },
+            { data: 'time_short', name: 'Time_Record', className: 'text-center' },
+            { data: 'user_name', name: 'user_name', orderable: false, searchable: true },
+            { data: 'foto_btn', name: 'foto_btn', className: 'text-center', orderable: false, searchable: false }
+        ]
     });
 }
 function changeDateRec(offset) {
@@ -597,6 +606,11 @@ function toggleRecordPhotosByRakCell(rc) {
 })();
 </script>
 @include('partials.record_photos_modal')
+@endsection
+
+@section('script')
+<script src="{{ asset('vendor/datatables/jquery.dataTables.min.js') }}"></script>
+<script src="{{ asset('vendor/datatables/dataTables.bootstrap4.min.js') }}"></script>
 @endsection
 
 @section('style')

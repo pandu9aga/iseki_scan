@@ -165,11 +165,8 @@ class AutoRequestController extends Controller
                 $sumRequest = max(1, (int) round((int) $stock->max_qty * 0.5));
             }
 
-            // Cek apakah sudah ada request aktif (Waiting, Shipping, dll / selain Done)
-            $existingRequest = RequestModel::where('Code_Rack', $item->code_rack)
-                ->whereNotIn('Status_Request', ['Done', 'done', 'Selesai', 'Finish'])
-                ->orderBy('Id_Request', 'desc')
-                ->first();
+            // Cek apakah sudah ada request aktif (Waiting, Shipping, dll / selain Done) di area/location yang sama
+            $existingRequest = \App\Http\Controllers\Helper\AreaRackHelper::findActiveRequestForLocation($item->code_rack, $item->location);
 
             if ($existingRequest) {
                 AutoRequestLog::create([
@@ -202,7 +199,7 @@ class AutoRequestController extends Controller
                 'Id_User' => $idPrones,
                 'Status_Request' => 'Waiting',
                 'Sum_Request' => $sumRequest,
-                'Area_Request' => $item->area,
+                'Area_Request' => $item->location,
             ]);
 
             AutoRequestLog::create([

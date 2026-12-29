@@ -1,6 +1,6 @@
 <!-- Modal Pilih Area Rack Stock (jika part ada di > 1 area) -->
 <div class="modal fade" id="selectStockAreaModal" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-sm" role="document">
+    <div class="modal-dialog modal-dialog-centered modal-sm" role="document" style="display: flex; align-items: center; min-height: calc(100vh - 1rem); margin: 0.5rem auto;">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h6 class="modal-title font-weight-bold"><i class="fas fa-map-marker-alt mr-1"></i> Pilih Area Rack</h6>

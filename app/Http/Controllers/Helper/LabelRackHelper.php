@@ -128,4 +128,21 @@ class LabelRackHelper
         }
         return '-';
     }
+
+    /**
+     * Get paired Rack + Cell location for a single Code_Rack with in-request static cache.
+     */
+    public static function getLocationForCodeRack(?string $codeRack): string
+    {
+        static $cache = [];
+        $key = trim((string) $codeRack);
+        if ($key === '') {
+            return '-';
+        }
+        if (! isset($cache[$key])) {
+            $pl = RackPartList::where('rack_no', $key)->first(['rack', 'cell']);
+            $cache[$key] = $pl ? self::buildNoRack($pl->rack, $pl->cell) : '-';
+        }
+        return $cache[$key];
+    }
 }

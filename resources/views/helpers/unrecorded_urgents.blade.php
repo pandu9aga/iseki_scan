@@ -100,6 +100,7 @@
                             <th>Category</th>
                             <th>Code Rack</th>
                             <th>Lokasi</th>
+                            <th>Area</th>
                             <th style="min-width:90px;max-width:110px;">Name Part</th>
                             <th>PIC</th>
                             <th>Reporter</th>
@@ -157,6 +158,12 @@
                     name: 'Rack_Location', 
                     searchable: false,
                     orderable: false
+                },
+                {
+                    data: 'Area_Urgent_Display',
+                    name: 'Area_Urgent',
+                    className: 'text-center',
+                    searchable: true
                 },
                 { 
                     data: 'Name_Part', 

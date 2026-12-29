@@ -1,4 +1,4 @@
-@extends('layouts.main')
+@extends(session('Id_Member') ? 'layouts.user' : 'layouts.main')
 @section('content')
     <!-- Begin Page Content -->
     <div class="container-fluid">

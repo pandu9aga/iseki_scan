@@ -265,8 +265,7 @@ class TransitRequestController extends Controller
     public function search()
     {
         if (request()->ajax()) {
-            $query = RequestModel::with('member', 'record', 'rack')
-                ->where('Day_Request', '>=', \Carbon\Carbon::now()->subMonths(3)->startOfDay());
+            $query = RequestModel::with('member', 'record', 'rack');
 
             if ($statusFilter = request('statusFilter')) {
                 switch ($statusFilter) {
