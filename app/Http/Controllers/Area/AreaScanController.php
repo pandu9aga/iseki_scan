@@ -154,7 +154,7 @@ class AreaScanController extends Controller
             return response()->json(['success' => true, 'message' => 'Scan Code Rack '.$codeRack.' berhasil diproses (Cek Kualitas).']);
         }
 
-        if (($stockOverride && $waitingRequest) || $qcOverride || $telatReturnRackOverride) {
+        if ($stockOverride || $qcOverride || $telatReturnRackOverride) {
             if ($stockOverride) {
                 $category = 'stock';
                 [$idMemberTarget, $nameMemberTarget] = $this->getLastRecordPic($codeRack);
@@ -208,17 +208,19 @@ class AreaScanController extends Controller
                 'Id_Mistake' => $mistake->Id_Mistake,
             ], $marshallingUrgentFields));
 
-            $this->queueWaMessage([
-                'time_urgent' => $nowTime,
-                'code_rack' => $codeRack,
-                'pic' => $nameMemberTarget,
-                'reporter' => $reporterName,
-                'code_item' => $codeItem,
-                'name_part' => $namePart,
-                'sum_request' => $waitingRequest ? $waitingRequest->Sum_Request : '-',
-                'category' => $category,
-                'time_request' => $waitingRequest ? ($waitingRequest->Day_Request.' '.$waitingRequest->Time_Request) : '-',
-            ]);
+            if ($category !== 'stock') {
+                $this->queueWaMessage([
+                    'time_urgent' => $nowTime,
+                    'code_rack' => $codeRack,
+                    'pic' => $nameMemberTarget,
+                    'reporter' => $reporterName,
+                    'code_item' => $codeItem,
+                    'name_part' => $namePart,
+                    'sum_request' => $waitingRequest ? $waitingRequest->Sum_Request : '-',
+                    'category' => $category,
+                    'time_request' => $waitingRequest ? ($waitingRequest->Day_Request.' '.$waitingRequest->Time_Request) : '-',
+                ]);
+            }
 
             return response()->json(['success' => true, 'message' => 'Scan Code Rack '.$codeRack.' berhasil diproses.']);
         }
@@ -667,7 +669,7 @@ class AreaScanController extends Controller
         // PRIORITAS 2: Stock → PRIORITAS 3: QC/Return Rack
         // Jika terdeteksi, langsung proses & return (early return)
         // ============================================================
-        if (($stockOverride && $waitingRequest) || $qcOverride || $telatReturnRackOverride) {
+        if ($stockOverride || $qcOverride || $telatReturnRackOverride) {
             if ($stockOverride) {
                 $category = 'stock';
                 [$idMemberTarget, $nameMemberTarget] = $this->getLastRecordPic($codeRack);
@@ -721,18 +723,20 @@ class AreaScanController extends Controller
                 'Id_Mistake' => $mistake->Id_Mistake,
             ]);
 
-            $reporter = User::find($idUserLogged);
-            $this->queueWaMessage([
-                'time_urgent' => $nowTime,
-                'code_rack' => $codeRack,
-                'pic' => $nameMemberTarget,
-                'reporter' => $reporter ? $reporter->Name_User : 'Area User',
-                'code_item' => $codeItem,
-                'name_part' => $namePart,
-                'sum_request' => $waitingRequest ? $waitingRequest->Sum_Request : '-',
-                'category' => $category,
-                'time_request' => $waitingRequest ? ($waitingRequest->Day_Request.' '.$waitingRequest->Time_Request) : '-',
-            ]);
+            if ($category !== 'stock') {
+                $reporter = User::find($idUserLogged);
+                $this->queueWaMessage([
+                    'time_urgent' => $nowTime,
+                    'code_rack' => $codeRack,
+                    'pic' => $nameMemberTarget,
+                    'reporter' => $reporter ? $reporter->Name_User : 'Area User',
+                    'code_item' => $codeItem,
+                    'name_part' => $namePart,
+                    'sum_request' => $waitingRequest ? $waitingRequest->Sum_Request : '-',
+                    'category' => $category,
+                    'time_request' => $waitingRequest ? ($waitingRequest->Day_Request.' '.$waitingRequest->Time_Request) : '-',
+                ]);
+            }
 
             return redirect()->back()->with([
                 'success' => 'Scan Code Rack '.$codeRack.' berhasil diproses.',

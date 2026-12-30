@@ -114,7 +114,7 @@ class RecordController extends Controller
                     $stock = \App\Models\RackPartStock::where('rack_no', $matchingRequest->Code_Rack)
                         ->where('rack', 'like', $locPrefix . '%')
                         ->first();
-                    if ($stock) {
+                    if ($stock && \App\Http\Controllers\Helper\AreaRackHelper::isRackStockAreaActive($stock->rack)) {
                         $stock->increment('current_qty', $sumQty);
                     }
                 }
@@ -188,13 +188,16 @@ class RecordController extends Controller
                 }
             }
 
+            // Jika tidak ada request waiting, correctness langsung dianggap Correct (1)
+            $correctness = $Id_Request ? $request->input('Correctness') : 1;
+
             // Insert record baru (record selalu masuk tabel records + Id_Request)
             $record = Record::create([
                 'Day_Record' => $date,
                 'Time_Record' => $timeNow,
                 'Code_Item_Rack' => $codeItem,
                 'Code_Rack' => $validated['Code_Rack'],
-                'Correctness_Record' => $request->input('Correctness'),
+                'Correctness_Record' => $correctness,
                 'Sum_Record' => $validated['Sum_Record'],
                 'Id_User' => $Id_User,
                 'Id_Request' => $Id_Request, // bisa null kalau tidak ada
@@ -223,7 +226,7 @@ class RecordController extends Controller
             } else {
                 $stock = \App\Models\RackPartStock::where('rack_no', $validated['Code_Rack'])->first();
             }
-            if ($stock) {
+            if ($stock && \App\Http\Controllers\Helper\AreaRackHelper::isRackStockAreaActive($stock->rack)) {
                 $stock->increment('current_qty', (int) $validated['Sum_Record']);
             }
 
@@ -392,8 +395,26 @@ class RecordController extends Controller
             // ignore
         }
 
+        $hasWaitingRequest = RequestModel::where('Code_Rack', $codeRack)
+            ->where(function ($q) use ($cleanItem, $codeItem) {
+                $q->where('Code_Item_Rack', $cleanItem)
+                  ->orWhere('Code_Item_Rack', $codeItem)
+                  ->orWhere('Code_Item_Rack', 'LIKE', '%' . $codeItem . '%');
+            })
+            ->where('Status_Request', 'Waiting')
+            ->exists();
+
+        if (!$hasWaitingRequest) {
+            $hasWaitingRequest = RequestModel::where('Code_Rack', $codeRack)
+                ->where('Status_Request', 'Waiting')
+                ->whereNotNull('Design_Changes_Request')
+                ->where('Design_Changes_Request', '!=', '')
+                ->exists();
+        }
+
         return response()->json([
             'status' => $exists ? 'correct' : 'incorrect',
+            'has_waiting_request' => $hasWaitingRequest,
             'cell' => $cell,
             'rack' => $rackLocation,
             'part_name' => $partName,
