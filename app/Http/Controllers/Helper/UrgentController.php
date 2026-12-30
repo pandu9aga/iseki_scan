@@ -557,7 +557,7 @@ $query = Urgent::with(['member', 'user', 'reporterMember', 'requestModel.rack', 
         // PRIORITAS 3: Stock → PRIORITAS 4: QC/Return Rack
         // Jika terdeteksi, langsung proses & return (early return)
         // ============================================================
-        if (($stockOverride && $waitingRequest) || $qcOverride || $telatReturnRackOverride) {
+        if ($stockOverride || $qcOverride || $telatReturnRackOverride) {
             if ($stockOverride) {
                 $category = 'stock';
                 [$idMemberTarget, $nameMemberTarget] = $this->getLastRecordPic($codeRack);
@@ -611,18 +611,20 @@ $query = Urgent::with(['member', 'user', 'reporterMember', 'requestModel.rack', 
                 'Id_Mistake' => $mistake->Id_Mistake,
             ]);
 
-            $reporter = Member::find($idMemberLogged);
-            $this->queueWaMessage([
-                'time_urgent' => $nowTime,
-                'code_rack' => $codeRack,
-                'pic' => $nameMemberTarget,
-                'reporter' => $reporter ? $reporter->Name_Member : 'Member',
-                'code_item' => $codeItem,
-                'name_part' => $namePart,
-                'sum_request' => $waitingRequest ? $waitingRequest->Sum_Request : '-',
-                'category' => $category,
-                'time_request' => $waitingRequest ? ($waitingRequest->Day_Request.' '.$waitingRequest->Time_Request) : '-',
-            ]);
+            if ($category !== 'stock') {
+                $reporter = Member::find($idMemberLogged);
+                $this->queueWaMessage([
+                    'time_urgent' => $nowTime,
+                    'code_rack' => $codeRack,
+                    'pic' => $nameMemberTarget,
+                    'reporter' => $reporter ? $reporter->Name_Member : 'Member',
+                    'code_item' => $codeItem,
+                    'name_part' => $namePart,
+                    'sum_request' => $waitingRequest ? $waitingRequest->Sum_Request : '-',
+                    'category' => $category,
+                    'time_request' => $waitingRequest ? ($waitingRequest->Day_Request.' '.$waitingRequest->Time_Request) : '-',
+                ]);
+            }
 
             return redirect()->back()->with([
                 'success' => 'Urgent Scan Code Rack '.$codeRack.' berhasil diproses.',

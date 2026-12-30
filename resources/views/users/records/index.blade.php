@@ -579,6 +579,16 @@
             $("#cell_info_box").show();
             toggleRecordPhotosByRakCell(rc);
 
+            if (response.has_waiting_request === false) {
+                statusCode.html("").removeClass("bg-gradient-success bg-gradient-danger text-white p-3 rounded").css({
+                    minHeight: 'auto',
+                    height: 'auto',
+                    display: ''
+                });
+                document.getElementById("Correctness").value = 1;
+                return;
+            }
+
             if (response.status === "correct") {
                 let cellHtml = `
                     <div class="mt-2 px-3 py-1 bg-white text-dark rounded shadow-sm font-weight-bold" style="font-size: 1.25rem; border: 2px solid #28a745;">
@@ -703,8 +713,8 @@
             Code_Rack: codeRack
         }, function(response) {
             if (response.count === 0) {
-                // tidak ada request matching -> tampilkan modal error + info tambahan
-                showNoRequestModal(response.no_request_info, codeItem, codeRack);
+                // Tidak ada request waiting -> tetap bisa record (cek area rack_part_stocks jika double)
+                proceedRecord(0);
             } else if (response.count === 1) {
                 proceedRecord(response.requests[0].id);
             } else {
@@ -735,11 +745,15 @@
 
     function proceedRecord(idRequest) {
         let form = $("#recordForm");
-        form.append(`<input type="hidden" name="Id_Request" value="${idRequest}">`);
+        form.find('input[name="Id_Request"]').remove();
+        form.find('input[name="rack_part_stock_id"]').remove();
+
         if (idRequest && parseInt(idRequest, 10) > 0) {
+            form.append(`<input type="hidden" name="Id_Request" value="${idRequest}">`);
             form.submit();
             return;
         }
+        document.getElementById("Correctness").value = 1;
         let codeRack = $("#Code_Rack").val();
 
         $.get("{{ route('record.stockSlots') }}", { Code_Rack: codeRack }, function(res) {
@@ -750,6 +764,7 @@
                 slots.forEach(function(slot) {
                     let btn = $(`<button type="button" class="btn btn-outline-primary btn-sm font-weight-bold">${slot.area_label} <small class="text-muted">(${slot.lokasi})</small></button>`);
                     btn.on("click", function() {
+                        form.find('input[name="rack_part_stock_id"]').remove();
                         form.append(`<input type="hidden" name="rack_part_stock_id" value="${slot.id}">`);
                         $("#selectStockAreaModal").modal("hide");
                         form.submit();

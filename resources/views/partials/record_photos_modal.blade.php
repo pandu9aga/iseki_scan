@@ -20,18 +20,18 @@
 <div class="modal fade" id="recordPhotosModal" tabindex="-1" role="dialog" aria-labelledby="recordPhotosModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document" style="width: 100vw; max-width: 100vw; height: 100vh; margin: 0;">
         <div class="modal-content" style="height: 100vh; border-radius: 0;">
-            <div class="modal-header bg-primary text-white py-2 d-flex align-items-center justify-content-between">
-                <div class="d-flex align-items-center flex-wrap" style="gap: 10px;">
-                    <span id="modalPhotoRecordInfo" class="badge badge-light text-dark" style="font-size: 14px;"></span>
+            <div class="modal-header bg-primary text-white py-2 px-3 d-flex align-items-center justify-content-between" style="gap: 8px;">
+                <div class="d-flex align-items-center flex-wrap" style="min-width: 0; flex: 1 1 auto; gap: 6px;">
+                    <span id="modalPhotoRecordInfo" class="badge badge-light text-dark text-left" style="font-size: 13px; white-space: normal; word-break: break-word;"></span>
                 </div>
-                <div class="d-flex align-items-center" style="gap: 6px;">
+                <div class="d-flex align-items-center" style="flex: 0 0 auto; gap: 6px;">
                     <button type="button" class="btn btn-light btn-sm" id="btnPrevPhotoRecord" title="Part Berfoto Sebelumnya">
                         <i class="fas fa-chevron-left"></i>
                     </button>
                     <button type="button" class="btn btn-light btn-sm" id="btnNextPhotoRecord" title="Part Berfoto Berikutnya">
                         <i class="fas fa-chevron-right"></i>
                     </button>
-                    <button type="button" class="close text-white ml-2" data-dismiss="modal" aria-label="Close">
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close" style="margin: 0; padding: 0.25rem 0.5rem; float: none; line-height: 1; opacity: 1;">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>

@@ -346,4 +346,42 @@ class AreaRackHelper
 
         return null;
     }
+
+    /**
+     * Ambil daftar prefix area aktif dari pengaturan rack_stock_active_areas (app_settings).
+     *
+     * @return array<int, string>
+     */
+    public static function getActiveRackStockAreas(): array
+    {
+        try {
+            $row = DB::table('app_settings')->where('key', 'rack_stock_active_areas')->first();
+            if ($row) {
+                $decoded = json_decode($row->value, true);
+                if (is_array($decoded)) {
+                    return array_values(array_map('strtoupper', $decoded));
+                }
+            }
+        } catch (\Throwable $e) {
+            // fallback empty
+        }
+
+        return [];
+    }
+
+    /**
+     * Cek apakah lokasi rak (mis. "M37", "W46", "GR1") termasuk dalam area aktif rack stock.
+     */
+    public static function isRackStockAreaActive(?string $rackLocation, ?array $activeAreas = null): bool
+    {
+        $upper = strtoupper(trim((string) $rackLocation));
+        if ($upper === '') {
+            return false;
+        }
+
+        $prefix = str_starts_with($upper, 'GR') ? 'GR' : $upper[0];
+        $areas = $activeAreas ?? self::getActiveRackStockAreas();
+
+        return in_array($prefix, $areas, true);
+    }
 }

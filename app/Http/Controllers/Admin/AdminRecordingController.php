@@ -129,7 +129,7 @@ class AdminRecordingController extends Controller
             } else {
                 $stock = \App\Models\RackPartStock::where('rack_no', $validated['Code_Rack'])->first();
             }
-            if ($stock) {
+            if ($stock && \App\Http\Controllers\Helper\AreaRackHelper::isRackStockAreaActive($stock->rack)) {
                 $stock->increment('current_qty', (int) $validated['Sum_Record']);
             }
 
