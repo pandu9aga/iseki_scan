@@ -1150,32 +1150,41 @@ class McRequestController extends Controller
         $isMonday = $targetDate->isMonday();
         $isWeekend = $targetDate->isWeekend();
         $fridayDate = $targetDate->copy()->subDays(3)->format('Y-m-d');
+        $saturdayDate = $targetDate->copy()->subDays(2)->format('Y-m-d');
+        $sundayDate = $targetDate->copy()->subDay()->format('Y-m-d');
+        $cutoffToday = $targetDate->isFriday() ? '16:30:00' : '16:00:00';
 
-        $query->where(function ($q) use ($date, $prevDate, $isMonday, $isWeekend, $fridayDate) {
+        $query->where(function ($q) use ($date, $prevDate, $isMonday, $isWeekend, $fridayDate, $saturdayDate, $sundayDate, $cutoffToday) {
             // Non-prones2: tampil sesuai Day_Request
             $q->where(function ($sub) use ($date) {
                 $sub->where('Id_User', '!=', 1)
                     ->whereDate('Day_Request', $date);
-            })
-            // Prones2 (< 13:00 pada tanggal tersebut)
-            ->orWhere(function ($sub) use ($date) {
-                $sub->where('Id_User', 1)
-                    ->whereDate('Day_Request', $date)
-                    ->where('Time_Request', '<', '13:00:00');
             });
 
-            // Prones2 (>= 13:00 dari hari sebelumnya)
+            // Prones2 (< cutoff pada tanggal tersebut: 16:30 jika Jumat, 16:00 Senin-Kamis; Sabtu/Minggu ikut Senin)
+            if (! $isWeekend) {
+                $q->orWhere(function ($sub) use ($date, $cutoffToday) {
+                    $sub->where('Id_User', 1)
+                        ->whereDate('Day_Request', $date)
+                        ->where('Time_Request', '<', $cutoffToday);
+                });
+            }
+
+            // Prones2 (>= cutoff dari hari sebelumnya, atau lembur Sabtu/Minggu masuk Senin)
             if ($isMonday) {
                 $q->orWhere(function ($sub) use ($fridayDate) {
                     $sub->where('Id_User', 1)
                         ->whereDate('Day_Request', $fridayDate)
-                        ->where('Time_Request', '>=', '13:00:00');
+                        ->where('Time_Request', '>=', '16:30:00');
+                })->orWhere(function ($sub) use ($saturdayDate, $sundayDate) {
+                    $sub->where('Id_User', 1)
+                        ->whereIn(DB::raw('DATE(Day_Request)'), [$saturdayDate, $sundayDate]);
                 });
             } elseif (! $isWeekend) {
                 $q->orWhere(function ($sub) use ($prevDate) {
                     $sub->where('Id_User', 1)
                         ->whereDate('Day_Request', $prevDate)
-                        ->where('Time_Request', '>=', '13:00:00');
+                        ->where('Time_Request', '>=', '16:00:00');
                 });
             }
         });
@@ -1196,13 +1205,20 @@ class McRequestController extends Controller
 
         try {
             $dt = Carbon::parse($day . ' ' . $time);
-            if ($dt->format('H:i:s') < '13:00:00') {
-                return $dt->format('Y-m-d') . ' 13:00:00';
+            if ($dt->isSaturday()) {
+                return $dt->copy()->addDays(2)->format('Y-m-d') . ' 07:30:00';
+            }
+            if ($dt->isSunday()) {
+                return $dt->copy()->addDay()->format('Y-m-d') . ' 07:30:00';
+            }
+            $cutoff = $dt->isFriday() ? '16:30:00' : '16:00:00';
+            if ($dt->format('H:i:s') < $cutoff) {
+                return $dt->format('Y-m-d H:i:s');
             }
             if ($dt->isFriday()) {
-                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 13:00:00';
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 07:30:00';
             }
-            return $dt->copy()->addDay()->format('Y-m-d') . ' 13:00:00';
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 07:30:00';
         } catch (\Throwable $e) {
             return $day . ' ' . $time;
         }

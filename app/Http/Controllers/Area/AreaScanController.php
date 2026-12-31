@@ -30,8 +30,11 @@ class AreaScanController extends Controller
         $idMember = $request->input('id_member');
         $sequenceNoRecord = $request->input('sequence_no_record');
         $idTypeUser = 4;
-        $nowDate = Carbon::now()->format('Y-m-d');
-        $nowTime = Carbon::now()->format('Y-m-d H:i:s');
+        $now = $request->filled('time_urgent')
+            ? Carbon::parse($request->input('time_urgent'))
+            : Carbon::now();
+        $nowDate = $now->format('Y-m-d');
+        $nowTime = $now->format('Y-m-d H:i:s');
 
         // Pengecekan switch penutupan request part urgent
         if (Urgent::isUrgentClosed()) {
@@ -93,7 +96,6 @@ class AreaScanController extends Controller
         $locPrefix = \App\Http\Controllers\Helper\AreaRackHelper::locationFromAreaName($request->input('area'));
         $waitingRequest = \App\Http\Controllers\Helper\AreaRackHelper::findActiveRequestForLocation($codeRack, $locPrefix);
 
-        $locPrefix = \App\Http\Controllers\Helper\AreaRackHelper::locationFromAreaName($request->input('area'));
         $marshallingUrgentFields = [
             'Is_Marshalling' => 1,
             'Sequence_No_Record' => $sequenceNoRecord,
@@ -320,7 +322,7 @@ class AreaScanController extends Controller
                     'Id_Type_User' => $idTypeUser,
                     'Code_Rack' => $codeRack,
                     'Id_Request' => $idRequest,
-                    'Id_Member' => $idMemberTarget,
+                    'Id_Member' => $idBossMc,
                     'Time_Urgent' => $nowTime,
                     'Id_Mistake' => $mistake->Id_Mistake,
                 ], $marshallingUrgentFields));
@@ -328,7 +330,7 @@ class AreaScanController extends Controller
                 $this->queueWaMessage([
                     'time_urgent' => $nowTime,
                     'code_rack' => $codeRack,
-                    'pic' => $nameMemberTarget,
+                    'pic' => $nameBossMc,
                     'reporter' => $reporterName,
                     'code_item' => $waitingRequest->Code_Item_Rack,
                     'name_part' => $namePart,
@@ -530,8 +532,11 @@ class AreaScanController extends Controller
     {
         $codeRack = $request->input('Code_Rack');
         $idUserLogged = session('Id_User'); // ID_User of type 4 logged in
-        $nowDate = Carbon::now()->format('Y-m-d');
-        $nowTime = Carbon::now()->format('Y-m-d H:i:s');
+        $now = $request->filled('time_urgent')
+            ? Carbon::parse($request->input('time_urgent'))
+            : Carbon::now();
+        $nowDate = $now->format('Y-m-d');
+        $nowTime = $now->format('Y-m-d H:i:s');
 
         // Pengecekan switch penutupan request part urgent
         if (Urgent::isUrgentClosed()) {
