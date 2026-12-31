@@ -1206,19 +1206,19 @@ class McRequestController extends Controller
         try {
             $dt = Carbon::parse($day . ' ' . $time);
             if ($dt->isSaturday()) {
-                return $dt->copy()->addDays(2)->format('Y-m-d') . ' 07:30:00';
+                return $dt->copy()->addDays(2)->format('Y-m-d') . ' 07:00:00';
             }
             if ($dt->isSunday()) {
-                return $dt->copy()->addDay()->format('Y-m-d') . ' 07:30:00';
+                return $dt->copy()->addDay()->format('Y-m-d') . ' 07:00:00';
             }
             $cutoff = $dt->isFriday() ? '16:30:00' : '16:00:00';
             if ($dt->format('H:i:s') < $cutoff) {
                 return $dt->format('Y-m-d H:i:s');
             }
             if ($dt->isFriday()) {
-                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 07:30:00';
+                return $dt->copy()->addDays(3)->format('Y-m-d') . ' 07:00:00';
             }
-            return $dt->copy()->addDay()->format('Y-m-d') . ' 07:30:00';
+            return $dt->copy()->addDay()->format('Y-m-d') . ' 07:00:00';
         } catch (\Throwable $e) {
             return $day . ' ' . $time;
         }
